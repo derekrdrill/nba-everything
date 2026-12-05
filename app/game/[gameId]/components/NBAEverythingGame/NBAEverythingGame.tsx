@@ -41,7 +41,11 @@ export default function NBAEverythingGame() {
     queryFn: () => getTeamSeasonData({ season: selectedSeason, teamId: selectedTeam?.id }),
   });
 
-  const { data: gameData, isPending: isNBAGameStatsPending } = useQuery<{
+  const {
+    data: gameData,
+    isError: isNBAGameStatsError,
+    isPending: isNBAGameStatsPending,
+  } = useQuery<{
     homeTeam: NBAGameStats;
     visitorTeam: NBAGameStats;
     gameSummary: {
@@ -171,7 +175,10 @@ export default function NBAEverythingGame() {
         </div>
         {isNBAGameStatsPending && <NBAEverythingGameShimmer />}
         <div className='p-3 md:p-6'>
-          {!isNBAGameStatsPending && (
+          {isNBAGameStatsError && (
+            <p className='text-center'>Unable to load this game. Please try again later.</p>
+          )}
+          {!isNBAGameStatsPending && !isNBAGameStatsError && (
             <div className='flex flex-col gap-6'>
               <NBAEverythingGameStatLeaders />
               <NBAEverythingGameBoxScore />

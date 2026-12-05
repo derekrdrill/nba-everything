@@ -63,20 +63,21 @@ export default function NBAEverythingGame() {
     gameSummaryOverview && gameSummaryHighlights?.length && gameSummaryInsight;
 
   useEffect(() => {
+    if (!currentTeamSeasonData) {
+      router.push('/');
+      return;
+    }
+
     if (pathName.includes('game')) {
       const gameId = pathName.split('/')[2];
-      const game = currentTeamSeasonData?.gameData.find(game => game?.id === Number(gameId));
+      const game = currentTeamSeasonData.gameData.find(game => game?.id === Number(gameId));
 
       const selectedTeamId = selectedTeam?.id;
       const hasHomeSelectedTeam = selectedGame?.home_team?.id === selectedTeamId;
       setSelectedGame(game);
       setSelectedTeamStats(hasHomeSelectedTeam ? 1 : 0);
     }
-  }, [pathName, currentTeamSeasonData, selectedGame, selectedTeam]);
-
-  if (!currentTeamSeasonData) {
-    router.push('/');
-  }
+  }, [pathName, currentTeamSeasonData, selectedGame, selectedTeam, router]);
 
   return (
     <Dialog

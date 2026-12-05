@@ -137,7 +137,7 @@ export default function NBAEverythingGame({ gameId }: NBAEverythingGameProps) {
   const isHomeWinner = homeTeam.score > visitorTeam.score;
 
   return (
-    <div className='flex flex-col gap-6'>
+    <div className='flex animate-fade-in flex-col gap-6'>
       {backTeam && (
         <Link
           className='inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-fg'

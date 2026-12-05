@@ -3,6 +3,7 @@ import { Inter, Barlow_Condensed } from 'next/font/google';
 
 import NBAEverythingClient from '@/app/_client/NBAEverythingClient';
 import { Header, ThemeController } from '@/components/common';
+import { THEME_BOOTSTRAP_SCRIPT } from '@/helpers';
 import '@/styles/globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
@@ -24,6 +25,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang='en' className={`${inter.variable} ${barlow.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
+      </head>
       <body>
         <NBAEverythingClient>
           <ThemeController />

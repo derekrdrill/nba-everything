@@ -125,7 +125,14 @@ const getThemeTokens = ({ mode, team }: { mode: NBASelectedMode; team?: NBATeam 
 const tokenColor = (tokens: ThemeTokens, name: keyof ThemeTokens, alpha?: number) =>
   rgbToCss(tokens[name], alpha);
 
+const THEME_CACHE_KEY = 'nba-everything-theme';
+
+/** Runs before first paint so the page starts in the last applied theme instead of flashing light. */
+const THEME_BOOTSTRAP_SCRIPT = `try{var t=JSON.parse(localStorage.getItem('${THEME_CACHE_KEY}'));if(t){var r=document.documentElement;r.dataset.theme=t.theme;for(var k in t.vars)r.style.setProperty('--'+k,t.vars[k])}}catch(e){}`;
+
 export {
+  THEME_BOOTSTRAP_SCRIPT,
+  THEME_CACHE_KEY,
   THEME_TOKENS,
   contrast,
   getTeamBrandColor,

@@ -39,7 +39,36 @@
 @layer base {
   html {
     @apply bg-bg text-fg antialiased;
-    transition: background-color 200ms ease;
+    scrollbar-gutter: stable;
+  }
+
+  /* Applied briefly by ThemeController when colors change outside a view transition */
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition-property: background-color, border-color, color, fill, stroke, outline-color,
+      text-decoration-color, box-shadow !important;
+    transition-duration: 350ms !important;
+    transition-timing-function: ease !important;
+  }
+
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 350ms;
+    animation-timing-function: ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-fade-in,
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none !important;
+    }
   }
 
   body {

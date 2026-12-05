@@ -49,7 +49,7 @@ export default function NBAEverythingTeamStatTiles({
   const lastTenAllowedDelta = average(lastTen.map(game => game.opponentScore)) - opponentPpg;
 
   return (
-    <div className='grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6'>
+    <div className='grid animate-fade-in grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6'>
       <StatTile
         delta={
           lastTen.length ? { label: `L10 ${formatSigned(lastTenDelta)}`, tone: toneOf(lastTenDelta) } : undefined

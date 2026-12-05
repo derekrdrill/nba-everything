@@ -84,7 +84,7 @@ export default function NBAEverythingTeamSeasonChart({
           No completed games this season.
         </p>
       ) : (
-        <div className='h-64 lg:h-auto lg:min-h-64 lg:flex-1'>
+        <div className='h-64 animate-fade-in lg:h-auto lg:min-h-64 lg:flex-1'>
           <ResponsiveContainer height='100%' width='100%'>
             <BarChart
               barCategoryGap={1}

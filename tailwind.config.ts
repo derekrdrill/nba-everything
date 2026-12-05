@@ -32,6 +32,15 @@ export default {
       boxShadow: {
         card: '0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px -4px rgb(0 0 0 / 0.08)',
       },
+      keyframes: {
+        'fade-in': {
+          from: { opacity: '0', transform: 'translateY(6px)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
+      },
+      animation: {
+        'fade-in': 'fade-in 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards',
+      },
     },
   },
   plugins: [],

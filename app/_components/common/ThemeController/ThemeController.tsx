@@ -1,7 +1,9 @@
 'use client';
-import { useEffect } from 'react';
+import { useLayoutEffect, useRef } from 'react';
+import { flushSync } from 'react-dom';
 
 import { useThemeTokens } from '@/hooks';
+import { THEME_CACHE_KEY } from '@/helpers';
 
 const TOKEN_NAMES = [
   'bg',
@@ -16,22 +18,68 @@ const TOKEN_NAMES = [
   'loss',
 ] as const;
 
+const COLOR_TRANSITION_MS = 350;
+
+let isViewTransitionRunning = false;
+
+/** Crossfade the whole page while a theme-changing state update is applied. */
+const startThemeTransition = (update: () => void) => {
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || prefersReducedMotion) {
+    update();
+    return;
+  }
+
+  isViewTransitionRunning = true;
+  const transition = document.startViewTransition(() => flushSync(update));
+  transition.finished.finally(() => {
+    isViewTransitionRunning = false;
+  });
+};
+
 export default function ThemeController() {
-  const { mode, team, tokens } = useThemeTokens();
+  const { isTeamPending, mode, team, tokens } = useThemeTokens();
   const isTeamTheme = mode === 'team' && !!team;
+  const hasApplied = useRef(false);
+  const transitionTimeout = useRef<number>(undefined);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (isTeamPending) return;
+
     const root = document.documentElement;
-    root.dataset.theme = isTeamTheme ? 'team' : mode === 'team' ? 'dark' : mode;
+    const theme = isTeamTheme ? 'team' : mode === 'team' ? 'dark' : mode;
+    const vars: Record<string, string> = {};
+    if (isTeamTheme) TOKEN_NAMES.forEach(name => (vars[name] = tokens[name].join(' ')));
 
-    TOKEN_NAMES.forEach(name => {
-      if (isTeamTheme) {
-        root.style.setProperty(`--${name}`, tokens[name].join(' '));
-      } else {
-        root.style.removeProperty(`--${name}`);
+    const isUnchanged =
+      root.dataset.theme === theme &&
+      TOKEN_NAMES.every(name => root.style.getPropertyValue(`--${name}`) === (vars[name] ?? ''));
+
+    if (!isUnchanged) {
+      if (hasApplied.current && !isViewTransitionRunning) {
+        root.classList.add('theme-transition');
+        window.clearTimeout(transitionTimeout.current);
+        transitionTimeout.current = window.setTimeout(
+          () => root.classList.remove('theme-transition'),
+          COLOR_TRANSITION_MS,
+        );
       }
-    });
-  }, [isTeamTheme, mode, tokens]);
+
+      root.dataset.theme = theme;
+      TOKEN_NAMES.forEach(name => {
+        if (vars[name]) root.style.setProperty(`--${name}`, vars[name]);
+        else root.style.removeProperty(`--${name}`);
+      });
+
+      try {
+        localStorage.setItem(THEME_CACHE_KEY, JSON.stringify({ theme, vars }));
+      } catch {}
+    }
+
+    hasApplied.current = true;
+  }, [isTeamPending, isTeamTheme, mode, tokens]);
 
   return null;
 }
+
+export { startThemeTransition };

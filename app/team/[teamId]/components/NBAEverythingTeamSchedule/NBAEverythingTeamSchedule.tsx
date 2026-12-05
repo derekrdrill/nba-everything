@@ -99,9 +99,15 @@ export default function NBAEverythingTeamSchedule({
           Array.from({ length: 8 }).map((_, index) => (
             <Skeleton key={index} className='mx-2 my-2 h-8' />
           ))}
-        {!isPending && games.map(game => <ScheduleRow key={game.id} game={game} />)}
-        {!isPending && !games.length && (
-          <p className='py-10 text-center text-sm text-muted'>No games match this filter.</p>
+        {!isPending && (
+          <div key={filter} className='animate-fade-in'>
+            {games.map(game => (
+              <ScheduleRow key={game.id} game={game} />
+            ))}
+            {!games.length && (
+              <p className='py-10 text-center text-sm text-muted'>No games match this filter.</p>
+            )}
+          </div>
         )}
       </div>
     </Card>

@@ -6,11 +6,17 @@ import { useTeam } from '@/hooks';
 
 function useThemeTokens() {
   const { activeTeamId, selectedMode } = useNBAEverythingStore();
-  const { team } = useTeam(activeTeamId);
+  const { team, isPending } = useTeam(activeTeamId);
+  const isTeamPending = selectedMode === 'team' && !!activeTeamId && isPending;
 
   return useMemo(
-    () => ({ mode: selectedMode, team, tokens: getThemeTokens({ mode: selectedMode, team }) }),
-    [selectedMode, team],
+    () => ({
+      isTeamPending,
+      mode: selectedMode,
+      team,
+      tokens: getThemeTokens({ mode: selectedMode, team }),
+    }),
+    [isTeamPending, selectedMode, team],
   );
 }
 

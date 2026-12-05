@@ -57,7 +57,7 @@ export default function NBAEverythingHome() {
       </section>
 
       {!!recentTeams.length && (
-        <section>
+        <section className='animate-fade-in'>
           <h2 className='mb-3 text-sm font-semibold uppercase tracking-wider text-muted'>
             Recently viewed
           </h2>
@@ -89,7 +89,7 @@ export default function NBAEverythingHome() {
               {Object.entries(divisionsByConference[conference] ?? {})
                 .sort(([a], [b]) => a.localeCompare(b))
                 .map(([division, divisionTeams]) => (
-                  <div key={division}>
+                  <div key={division} className='animate-fade-in'>
                     <h3 className='mb-2 text-xs font-semibold uppercase tracking-wider text-muted'>
                       {division}
                     </h3>

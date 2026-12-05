@@ -87,7 +87,7 @@ export default function NBAEverythingTeamHero({
             ))}
           </div>
         ) : (
-          <>
+          <div className='flex animate-fade-in flex-wrap items-end gap-x-10 gap-y-5'>
             <div>
               <div className='text-[11px] font-semibold uppercase tracking-wider opacity-70'>
                 Record
@@ -128,7 +128,7 @@ export default function NBAEverythingTeamHero({
                 </div>
               </div>
             )}
-          </>
+          </div>
         )}
 
         {team.stadium?.name && (

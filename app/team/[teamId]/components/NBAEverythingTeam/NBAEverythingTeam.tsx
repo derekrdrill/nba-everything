@@ -74,7 +74,7 @@ export default function NBAEverythingTeam({ season: seasonParam, teamId }: NBAEv
   }
 
   return (
-    <div className='flex flex-col gap-6'>
+    <div className='flex animate-fade-in flex-col gap-6'>
       <NBAEverythingTeamHero
         isSeasonPending={isSeasonPending}
         onSeasonChange={onSeasonChange}

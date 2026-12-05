@@ -1,57 +1,27 @@
 import axios from 'axios';
-import { NBATeam } from '@/types';
+import { NBAGameDetail, NBAPlayerStat, NBATeam, NBATeamStats } from '@/types';
+
+const api = axios.create({ baseURL: process.env.NEXT_PUBLIC_NBA_EVERYTHING_API_URL });
 
 const getTeamSeasonData = async ({
   season,
   teamId,
-  cursor,
 }: {
-  season?: number;
-  teamId?: number;
-  cursor?: number;
-}) => {
-  const seasonAveragesOptions = {
-    method: 'GET',
-    url: `${process.env.NEXT_PUBLIC_NBA_EVERYTHING_API_URL}/games/${teamId}/${season}${cursor ? `?cursor=${cursor}` : ''}`,
-  };
-
-  try {
-    const response = await axios.request(seasonAveragesOptions);
-    return response.data.data || [];
-  } catch (error) {
-    console.error(error);
-    throw new Error('Failed to fetch team season data');
-  }
+  season: number;
+  teamId: number;
+}): Promise<NBATeamStats> => {
+  const response = await api.get(`/games/${teamId}/${season}`);
+  return response.data.data;
 };
 
 const getCurrentTeams = async (): Promise<NBATeam[]> => {
-  const teamOptions = {
-    method: 'GET',
-    url: `${process.env.NEXT_PUBLIC_NBA_EVERYTHING_API_URL}/teams/current`,
-  };
-
-  try {
-    const response = await axios.request(teamOptions);
-    return response.data.data;
-  } catch (error) {
-    console.error(error);
-    throw new Error('Failed to fetch current teams');
-  }
+  const response = await api.get('/teams/current');
+  return response.data.data;
 };
 
 const getSeasons = async (): Promise<{ label: string; value: string }[]> => {
-  const seasonOptions = {
-    method: 'GET',
-    url: `${process.env.NEXT_PUBLIC_NBA_EVERYTHING_API_URL}/seasons`,
-  };
-
-  try {
-    const response = await axios.request(seasonOptions);
-    return response.data;
-  } catch (error) {
-    console.error(error);
-    throw new Error('Failed to fetch seasons');
-  }
+  const response = await api.get('/seasons');
+  return response.data;
 };
 
 const getPlayerStatsByTeamAndSeason = async ({
@@ -59,20 +29,15 @@ const getPlayerStatsByTeamAndSeason = async ({
   teamId,
 }: {
   season: number;
-  teamId?: number;
-}) => {
-  const playerStatsByTeamAndSeasonOptions = {
-    method: 'GET',
-    url: `${process.env.NEXT_PUBLIC_NBA_EVERYTHING_API_URL}/player/season-stats/${teamId}/${season}`,
-  };
-
-  try {
-    const response = await axios.request(playerStatsByTeamAndSeasonOptions);
-    return response.data;
-  } catch (error) {
-    console.error(error);
-    throw new Error('Failed to fetch seasons');
-  }
+  teamId: number;
+}): Promise<NBAPlayerStat[]> => {
+  const response = await api.get(`/player/season-stats/${teamId}/${season}`);
+  return response.data.data ?? [];
 };
 
-export { getTeamSeasonData, getCurrentTeams, getSeasons, getPlayerStatsByTeamAndSeason };
+const getGame = async ({ gameId }: { gameId: number }): Promise<NBAGameDetail> => {
+  const response = await api.get(`/game/${gameId}`);
+  return response.data.data;
+};
+
+export { getCurrentTeams, getGame, getPlayerStatsByTeamAndSeason, getSeasons, getTeamSeasonData };

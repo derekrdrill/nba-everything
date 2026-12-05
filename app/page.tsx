@@ -1,3 +1,5 @@
-export default async function Index() {
-  return null;
+import NBAEverythingHome from '@/components/nba-everything/NBAEverythingHome/NBAEverythingHome';
+
+export default function Index() {
+  return <NBAEverythingHome />;
 }

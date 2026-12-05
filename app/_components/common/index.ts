@@ -1,6 +1,6 @@
-import DarkLightTeamMode from '@/components/common/DarkLightTeamMode/DarkLightTeamMode';
 import Header from '@/components/common/Header/Header';
-import Overlay from '@/components/common/Overlay/Overlay';
-import SearchBar from '@/components/common/SearchBar/SearchBar';
+import TeamCommandPalette from '@/components/common/TeamCommandPalette/TeamCommandPalette';
+import ThemeController from '@/components/common/ThemeController/ThemeController';
+import ThemeToggle from '@/components/common/ThemeToggle/ThemeToggle';
 
-export { DarkLightTeamMode, Header, Overlay, SearchBar };
+export { Header, TeamCommandPalette, ThemeController, ThemeToggle };

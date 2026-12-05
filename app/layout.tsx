@@ -1,13 +1,20 @@
 import type { Metadata } from 'next';
-import { Header } from '@/components/common';
+import { Inter, Barlow_Condensed } from 'next/font/google';
 
 import NBAEverythingClient from '@/app/_client/NBAEverythingClient';
-import NBAEverything from '@/components/nba-everything';
+import { Header, ThemeController } from '@/components/common';
 import '@/styles/globals.css';
 
+const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
+const barlow = Barlow_Condensed({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  variable: '--font-display',
+});
+
 export const metadata: Metadata = {
-  title: 'NBA Everything',
-  description: 'All things NBA',
+  title: { default: 'NBA Everything', template: '%s · NBA Everything' },
+  description: 'Team seasons, game stories, and box scores for every NBA team.',
 };
 
 export default function RootLayout({
@@ -16,12 +23,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang='en'>
+    <html lang='en' className={`${inter.variable} ${barlow.variable}`} suppressHydrationWarning>
       <body>
-        <Header />
         <NBAEverythingClient>
-          <NBAEverything />
-          {children}
+          <ThemeController />
+          <Header />
+          <main className='mx-auto w-full max-w-7xl px-4 pb-24 pt-6 md:px-8'>{children}</main>
         </NBAEverythingClient>
       </body>
     </html>

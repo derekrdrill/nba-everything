@@ -1,6 +1,66 @@
-@import url('buttons/buttons.css');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* Keep in sync with THEME_TOKENS in app/_helpers/theme.ts */
+:root,
+[data-theme='light'] {
+  --bg: 246 247 249;
+  --surface: 255 255 255;
+  --surface-2: 240 242 245;
+  --border: 226 229 235;
+  --text: 15 18 25;
+  --muted: 104 112 125;
+  --accent: 37 99 235;
+  --accent-fg: 255 255 255;
+  --win: 22 163 74;
+  --loss: 220 38 38;
+  color-scheme: light;
+}
 
+[data-theme='dark'] {
+  --bg: 10 12 16;
+  --surface: 19 22 28;
+  --surface-2: 28 32 40;
+  --border: 40 45 55;
+  --text: 236 238 242;
+  --muted: 145 152 165;
+  --accent: 96 165 250;
+  --accent-fg: 10 12 16;
+  --win: 74 222 128;
+  --loss: 248 113 113;
+  color-scheme: dark;
+}
+
+[data-theme='team'] {
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    @apply bg-bg text-fg antialiased;
+    transition: background-color 200ms ease;
+  }
+
+  body {
+    @apply min-h-screen bg-bg font-sans text-fg;
+  }
+
+  ::selection {
+    background: rgb(var(--accent) / 0.3);
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}

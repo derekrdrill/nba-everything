@@ -1,57 +1,36 @@
 import { create } from 'zustand';
 import { useShallow } from 'zustand/react/shallow';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { NBAGame, NBATeam, NBATeamStats, NBASelectedMode } from '@/app/_types';
+import { NBASelectedMode } from '@/app/_types';
+
+const MAX_RECENT_TEAMS = 6;
 
 type NBAEverythingState = {
-  selectedGame?: NBAGame;
+  activeTeamId?: number;
+  recentTeamIds: number[];
   selectedMode: NBASelectedMode;
-  selectedSeason: number;
-  selectedTeam?: NBATeam;
-  selectedTeamStats?: number;
-  currentTeamSeasonData?: NBATeamStats;
-  nextCursor?: number;
-  setSelectedGame: (game?: NBAGame) => void;
-  setSelectedSeason: (season: number) => void;
+  setActiveTeamId: (teamId: number) => void;
   setSelectedMode: (selectedMode: NBASelectedMode) => void;
-  setSelectedTeam: (team: NBATeam) => void;
-  setSelectedTeamStats: (team?: number) => void;
-  setCurrentTeamSeasonData: (data: NBATeamStats) => void;
-  appendCurrentTeamSeasonData: (data: NBATeamStats) => void;
-  setNextCursor: (cursor: number | undefined) => void;
 };
 
 const useNBAEverythingStore = create<NBAEverythingState>()(
   persist(
     set => ({
+      recentTeamIds: [],
       selectedMode: 'light',
-      selectedSeason: 2024,
-      selectedTeamStats: 0,
-      setSelectedGame: game => set({ selectedGame: game }),
-      setSelectedMode: selectedMode => set({ selectedMode }),
-      setSelectedTeam: team => set({ selectedTeam: team }),
-      setSelectedSeason: season => set({ selectedSeason: season }),
-      setSelectedTeamStats: team => set({ selectedTeamStats: team }),
-      setCurrentTeamSeasonData: data => set({ currentTeamSeasonData: data }),
-      appendCurrentTeamSeasonData: data =>
+      setActiveTeamId: teamId =>
         set(state => ({
-          currentTeamSeasonData: state.currentTeamSeasonData
-            ? {
-                ...state.currentTeamSeasonData,
-                gameData: [...state.currentTeamSeasonData.gameData, ...data.gameData],
-              }
-            : data,
+          activeTeamId: teamId,
+          recentTeamIds: [teamId, ...state.recentTeamIds.filter(id => id !== teamId)].slice(
+            0,
+            MAX_RECENT_TEAMS,
+          ),
         })),
-      setNextCursor: cursor => set({ nextCursor: cursor }),
+      setSelectedMode: selectedMode => set({ selectedMode }),
     }),
     {
-      name: 'nba-everything-session',
-      partialize: state => ({
-        selectedMode: state.selectedMode,
-        selectedSeason: state.selectedSeason,
-        selectedTeam: state.selectedTeam,
-      }),
-      storage: createJSONStorage(() => sessionStorage),
+      name: 'nba-everything',
+      storage: createJSONStorage(() => localStorage),
     },
   ),
 );

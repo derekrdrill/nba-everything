@@ -1,34 +1,75 @@
 'use client';
-import { AgGridReact as NBAEverythingStatGrid } from 'ag-grid-react';
+import { useMemo } from 'react';
+import { AgGridReact } from 'ag-grid-react';
 import {
   AllCommunityModule,
+  CellStyle,
   ColDef,
   ModuleRegistry,
   ValueFormatterParams,
   themeQuartz,
 } from 'ag-grid-community';
-import { useNBAEverythingStore } from '@/app/_store';
 import { NBABoxScoreShort, NBAPlayerStat } from '@/types';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
-const getFormattedStatValue = ({
-  isPercentage,
-  statData,
-}: {
-  isPercentage?: boolean;
-  statData: ValueFormatterParams<NBABoxScoreShort | NBAPlayerStat>;
-}) => {
-  const statValue = isPercentage ? statData.value * 100 : statData.value;
-  const percentSymbol = isPercentage ? '%' : '';
-  return statData.value === 'DNP' ? 'DNP' : `${statValue.toFixed(1)}${percentSymbol}`;
+type Row = NBABoxScoreShort | NBAPlayerStat;
+
+const gridTheme = themeQuartz.withParams({
+  accentColor: 'rgb(var(--accent))',
+  backgroundColor: 'rgb(var(--surface))',
+  borderColor: 'rgb(var(--border))',
+  browserColorScheme: 'inherit',
+  cellHorizontalPadding: 10,
+  chromeBackgroundColor: 'rgb(var(--surface-2))',
+  fontFamily: 'inherit',
+  fontSize: 13,
+  foregroundColor: 'rgb(var(--text))',
+  headerFontSize: 11,
+  headerFontWeight: 600,
+  headerHeight: 34,
+  headerTextColor: 'rgb(var(--muted))',
+  oddRowBackgroundColor: 'rgb(var(--surface-2) / 0.45)',
+  rowBorder: false,
+  rowHoverColor: 'rgb(var(--accent) / 0.08)',
+  wrapperBorder: false,
+  wrapperBorderRadius: 0,
+});
+
+// A custom cellClass replaces the one from type 'numericColumn', so alignment must be re-added.
+const NUMERIC_CELL = 'ag-right-aligned-cell tabular';
+
+const HEATMAP_FIELDS = ['ppg', 'rpg', 'apg', 'spg', 'bpg', 'trueFgPct'] as const;
+
+const formatStat = (params: ValueFormatterParams<Row>, isPercentage?: boolean) => {
+  if (params.value === 'DNP' || params.value == null) return '—';
+  const value = isPercentage ? params.value * 100 : params.value;
+  return value.toFixed(1);
+};
+
+const numericCol = (
+  field: string,
+  headerName: string,
+  options: Partial<ColDef<Row>> & { isPercentage?: boolean } = {},
+): ColDef<Row> => {
+  const { isPercentage, ...rest } = options;
+  return {
+    field: field as ColDef<Row>['field'],
+    headerName,
+    width: 72,
+    type: 'numericColumn',
+    cellClass: NUMERIC_CELL,
+    valueFormatter: params => formatStat(params, isPercentage),
+    comparator: (a, b) => (a === 'DNP' ? -1 : a) - (b === 'DNP' ? -1 : b),
+    ...rest,
+  };
 };
 
 type NBAEverythingBoxScoreGridProps = {
   containerStyles: string;
   isLoading?: boolean;
   isPlayerSeasonStats?: boolean;
-  rowData?: NBABoxScoreShort[] | NBAPlayerStat[];
+  rowData?: Row[];
   rowHeight?: number;
 };
 
@@ -39,142 +80,88 @@ function NBAEverythingBoxScoreGrid({
   isPlayerSeasonStats,
   rowHeight,
 }: NBAEverythingBoxScoreGridProps) {
-  const { selectedMode, setSelectedMode } = useNBAEverythingStore();
+  const columnMax = useMemo(() => {
+    const max: Record<string, number> = {};
+    HEATMAP_FIELDS.forEach(field => {
+      max[field] = Math.max(
+        0,
+        ...(rowData ?? []).map(row => {
+          const value = (row as NBAPlayerStat)[field];
+          return typeof value === 'number' ? value : 0;
+        }),
+      );
+    });
+    return max;
+  }, [rowData]);
 
-  const gridHeaderTheme = themeQuartz.withParams({
-    headerHeight: '30px',
-    headerTextColor: selectedMode !== 'dark' ? '#6b7280' : 'black',
-    headerBackgroundColor: selectedMode !== 'dark' ? '#e5e7eb' : '#6b7280',
-    headerCellHoverBackgroundColor: 'lightgrey',
-    headerCellMovingBackgroundColor: 'rgb(80, 40, 140)',
+  const heatmap = (field: (typeof HEATMAP_FIELDS)[number]) => ({
+    cellStyle: (params: { value: unknown }): CellStyle | undefined => {
+      if (typeof params.value !== 'number' || !columnMax[field]) return undefined;
+      const intensity = Math.max(0, params.value / columnMax[field]) ** 2;
+      return { backgroundColor: `rgb(var(--accent) / ${(intensity * 0.32).toFixed(3)})` };
+    },
   });
 
-  const statColumns: ColDef<NBABoxScoreShort | NBAPlayerStat>[] = [
-    { field: 'player', pinned: 'left', filter: 'agTextColumnFilter' },
-    { field: 'min', headerName: 'MIN', sort: 'desc', width: 85 },
-    { field: 'pts', headerName: 'PTS', width: 85 },
-    { field: 'ast', headerName: 'AST', width: 85 },
-    { field: 'reb', headerName: 'REB', width: 85 },
-    { field: 'stl', headerName: 'STL', width: 85 },
-    { field: 'blk', headerName: 'BLK', width: 85 },
-    { field: 'fg%', headerName: 'FG%', width: 85 },
-    { field: '3p%', headerName: '3P%', width: 85 },
-    { field: 'to', headerName: 'TO', width: 85 },
+  const gameColumns: ColDef<Row>[] = [
+    { field: 'player', headerName: 'Player', pinned: 'left', minWidth: 150, flex: 1 },
+    { field: 'min', headerName: 'MIN', sort: 'desc', width: 70, type: 'numericColumn' },
+    { field: 'pts', headerName: 'PTS', width: 70, type: 'numericColumn', cellClass: `${NUMERIC_CELL} font-semibold` },
+    { field: 'reb', headerName: 'REB', width: 70, type: 'numericColumn' },
+    { field: 'ast', headerName: 'AST', width: 70, type: 'numericColumn' },
+    { field: 'stl', headerName: 'STL', width: 70, type: 'numericColumn' },
+    { field: 'blk', headerName: 'BLK', width: 70, type: 'numericColumn' },
+    { field: 'fg%', headerName: 'FG%', width: 76, type: 'numericColumn' },
+    { field: '3p%', headerName: '3P%', width: 76, type: 'numericColumn' },
+    { field: 'to', headerName: 'TO', width: 64, type: 'numericColumn' },
   ];
 
-  const playerStatColumns: ColDef<NBAPlayerStat | NBABoxScoreShort>[] = [
+  const seasonColumns: ColDef<Row>[] = [
     {
-      field: 'player',
+      colId: 'player',
       headerName: 'Player',
       valueGetter: params => {
-        const player = params.data?.player;
-        if (isPlayerSeasonStats && typeof player !== 'string') {
-          return `${player?.last_name}, ${player?.first_name}`;
-        }
-        return player;
+        const player = (params.data as NBAPlayerStat)?.player;
+        return player ? `${player.first_name} ${player.last_name}` : '';
       },
       pinned: 'left',
-      filter: 'agTextColumnFilter',
-    },
-    { field: 'min', headerName: 'MIN', sort: 'desc', width: 85 },
-    { field: 'pts', headerName: 'PTS', width: 85 },
-    {
-      field: 'ppg',
-      headerName: 'PPG',
-      width: 85,
-      valueFormatter: statData => getFormattedStatValue({ statData }),
+      minWidth: 170,
+      flex: 1,
+      cellClass: 'font-medium',
     },
     {
-      field: 'apg',
-      headerName: 'APG',
-      width: 85,
-      valueFormatter: statData => getFormattedStatValue({ statData }),
+      colId: 'pos',
+      headerName: 'POS',
+      valueGetter: params => (params.data as NBAPlayerStat)?.player?.position || '—',
+      width: 64,
+      cellClass: 'text-muted',
     },
-    {
-      field: 'rpg',
-      headerName: 'RPG',
-      width: 85,
-      valueFormatter: statData => getFormattedStatValue({ statData }),
-    },
-    {
-      field: 'orpg',
-      headerName: 'ORPG',
-      width: 85,
-      valueFormatter: statData => getFormattedStatValue({ statData }),
-    },
-    {
-      field: 'drpg',
-      headerName: 'DRPG',
-      width: 85,
-      valueFormatter: statData => getFormattedStatValue({ statData }),
-    },
-    {
-      field: 'spg',
-      headerName: 'SPG',
-      width: 85,
-      valueFormatter: statData => getFormattedStatValue({ statData }),
-    },
-    {
-      field: 'bpg',
-      headerName: 'BPG',
-      width: 85,
-      valueFormatter: statData => getFormattedStatValue({ statData }),
-    },
-    {
-      field: 'topg',
-      headerName: 'TO',
-      width: 85,
-      valueFormatter: statData => getFormattedStatValue({ statData }),
-    },
-    {
-      field: 'fgPct',
-      headerName: 'FG%',
-      width: 85,
-      valueFormatter: statData => getFormattedStatValue({ isPercentage: true, statData }),
-    },
-    {
-      field: 'fg3Pct',
-      headerName: '3P%',
-      width: 85,
-      valueFormatter: statData => getFormattedStatValue({ isPercentage: true, statData }),
-    },
-    {
-      field: 'ftPct',
-      headerName: 'FT%',
-      width: 85,
-      valueFormatter: statData => getFormattedStatValue({ isPercentage: true, statData }),
-    },
-    {
-      field: 'effectiveFgPct',
-      headerName: 'eFG%',
-      width: 85,
-      valueFormatter: statData => getFormattedStatValue({ isPercentage: true, statData }),
-    },
-    {
-      field: 'trueFgPct',
-      headerName: 'TS%',
-      width: 85,
-      valueFormatter: statData => getFormattedStatValue({ isPercentage: true, statData }),
-    },
-    {
-      field: 'usgRate',
-      headerName: 'USG%',
-      width: 85,
-      valueFormatter: statData => getFormattedStatValue({ isPercentage: true, statData }),
-    },
+    numericCol('ppg', 'PPG', { sort: 'desc', cellClass: `${NUMERIC_CELL} font-semibold`, ...heatmap('ppg') }),
+    numericCol('rpg', 'RPG', heatmap('rpg')),
+    numericCol('apg', 'APG', heatmap('apg')),
+    numericCol('spg', 'SPG', heatmap('spg')),
+    numericCol('bpg', 'BPG', heatmap('bpg')),
+    numericCol('topg', 'TO'),
+    numericCol('fgPct', 'FG%', { isPercentage: true }),
+    numericCol('fg3Pct', '3P%', { isPercentage: true }),
+    numericCol('ftPct', 'FT%', { isPercentage: true }),
+    numericCol('effectiveFgPct', 'eFG%', { isPercentage: true }),
+    numericCol('trueFgPct', 'TS%', { isPercentage: true, ...heatmap('trueFgPct') }),
+    numericCol('usgRate', 'USG%', { isPercentage: true }),
+    numericCol('orpg', 'OREB'),
+    numericCol('drpg', 'DREB'),
   ];
 
   return (
     <div className={containerStyles}>
-      <NBAEverythingStatGrid
-        columnDefs={isPlayerSeasonStats ? playerStatColumns : statColumns}
-        defaultColDef={{ sortable: true }}
+      <AgGridReact<Row>
+        columnDefs={isPlayerSeasonStats ? seasonColumns : gameColumns}
+        defaultColDef={{ sortable: true, suppressMovable: true, resizable: false }}
+        domLayout='autoHeight'
         loading={isLoading}
         rowData={rowData}
         rowHeight={rowHeight || 36}
-        rowStyle={{ backgroundColor: selectedMode !== 'dark' ? '#EDEFF0' : '#868FA3' }}
-        suppressMultiSort
-        theme={gridHeaderTheme}
+        suppressCellFocus
+        theme={gridTheme}
       />
     </div>
   );

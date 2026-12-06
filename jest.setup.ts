@@ -1,4 +1,16 @@
 import '@testing-library/jest-dom';
+import { setProjectAnnotations } from '@storybook/react';
+
+import * as preview from './.storybook/preview';
+import { mockMatchMedia, mockResizeObserver } from './jest.utils';
+
+// Apply the Storybook decorators (providers, store state, theme) to composed stories
+setProjectAnnotations(preview);
+
+beforeEach(() => {
+  mockMatchMedia();
+  mockResizeObserver();
+});
 
 // Mock next/navigation
 jest.mock('next/navigation', () => ({

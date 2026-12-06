@@ -105,7 +105,9 @@ export default function TeamCommandPalette() {
                   </ComboboxOption>
                 ))}
                 {!filteredTeams.length && (
-                  <p className='px-3 py-6 text-center text-sm text-muted'>No teams match “{query}”</p>
+                  <p className='px-3 py-6 text-center text-sm text-muted'>
+                    No teams match “{query}”
+                  </p>
                 )}
               </ComboboxOptions>
             </Combobox>

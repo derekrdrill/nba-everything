@@ -1,4 +1,4 @@
-import NBAEverythingGame from '@/app/game/[gameId]/components/NBAEverythingGame/NBAEverythingGame';
+import NBAEverythingGame from '@/app/game/[gameId]/components';
 
 export default async function GamePage({ params }: PageProps<'/game/[gameId]'>) {
   const { gameId } = await params;

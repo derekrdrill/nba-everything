@@ -12,7 +12,10 @@ export default function Sparkline({ color, data, height = 36 }: SparklineProps) 
 
   return (
     <ResponsiveContainer height={height} width='100%'>
-      <LineChart data={data.map((value, index) => ({ index, value }))} margin={{ top: 4, bottom: 4 }}>
+      <LineChart
+        data={data.map((value, index) => ({ index, value }))}
+        margin={{ top: 4, bottom: 4 }}
+      >
         <YAxis domain={['dataMin', 'dataMax']} hide />
         <Line
           dataKey='value'

@@ -11,9 +11,7 @@ export default function Header() {
       <div className='mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 md:px-8'>
         <Link className='flex shrink-0 items-center gap-1.5' href='/'>
           <Image alt='NBA' className='h-9 w-9 object-contain' loading='eager' src={nbaLogo} />
-          <span className='font-display text-xl font-bold uppercase tracking-wide'>
-            Everything
-          </span>
+          <span className='font-display text-xl font-bold uppercase tracking-wide'>Everything</span>
         </Link>
         <div className='flex flex-1 justify-end sm:justify-center'>
           <TeamCommandPalette />

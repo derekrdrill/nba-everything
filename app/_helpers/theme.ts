@@ -97,6 +97,22 @@ const getTeamColorOn = (team: Pick<NBATeam, 'colors'> | undefined, background: R
   return luminance(background) > 0.4 ? mix(getTeamBrandColor(team), BLACK, 0.4) : WHITE;
 };
 
+const colorDistance = (a: RGB, b: RGB) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
+/** Readable colors for two teams on the same background, kept visually distinct from each other. */
+const getMatchupColors = (
+  away: Pick<NBATeam, 'colors'> | undefined,
+  home: Pick<NBATeam, 'colors'> | undefined,
+  background: RGB,
+): [RGB, RGB] => {
+  const awayColor = getTeamColorOn(away, background);
+  const homeOptions = getTeamColors(home).filter(color => contrast(color, background) >= 2);
+  const homeColor =
+    homeOptions.find(color => colorDistance(color, awayColor) > 120) ??
+    (luminance(background) > 0.4 ? [110, 116, 128] : [190, 196, 206]);
+  return [awayColor, homeColor as RGB];
+};
+
 const getTeamTokens = (team: Pick<NBATeam, 'colors'>): ThemeTokens => {
   const brand = getTeamBrandColor(team);
   const base = saturation(brand) > 0.25 ? brand : [40, 44, 52];
@@ -136,6 +152,7 @@ export {
   THEME_TOKENS,
   contrast,
   getTeamBrandColor,
+  getMatchupColors,
   getTeamColorOn,
   getThemeTokens,
   hexToRgb,

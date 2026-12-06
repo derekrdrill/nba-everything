@@ -8,41 +8,16 @@ import {
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
-  TooltipContentProps,
   XAxis,
   YAxis,
 } from 'recharts';
 
-import { Card, Skeleton, TeamLogo } from '@/components/ui';
+import { Card, Skeleton } from '@/components/ui';
 import { useThemeTokens } from '@/hooks';
-import { formatGameDate, SeasonSummary, TeamGame, tokenColor } from '@/helpers';
+import { SeasonSummary, TeamGame, tokenColor } from '@/helpers';
+import { NBAEverythingTeamSeasonChartTooltip } from '@/app/team/[teamId]/components/NBAEverythingTeamSeasonChart/components';
 
 type ChartDatum = TeamGame & { index: number };
-
-function ChartTooltip({ active, payload }: TooltipContentProps) {
-  const game = payload?.[0]?.payload as ChartDatum | undefined;
-  if (!active || !game) return null;
-
-  return (
-    <div className='rounded-xl border border-line bg-surface px-3 py-2 text-sm shadow-xl'>
-      <div className='flex items-center gap-2'>
-        <span className={game.isWin ? 'font-bold text-win' : 'font-bold text-loss'}>
-          {game.isWin ? 'W' : 'L'}
-        </span>
-        <span className='tabular font-semibold'>
-          {game.teamScore}–{game.opponentScore}
-        </span>
-        <span className='text-muted'>{game.isHome ? 'vs' : '@'}</span>
-        <TeamLogo size={18} team={game.opponent} />
-        <span className='font-medium'>{game.opponent?.abbreviation}</span>
-      </div>
-      <div className='mt-0.5 text-xs text-muted'>
-        {formatGameDate(game.date, { weekday: 'short' })}
-        {game.isPostseason && ' · Playoffs'} · Click for details
-      </div>
-    </div>
-  );
-}
 
 type NBAEverythingTeamSeasonChartProps = {
   isPending: boolean;
@@ -120,7 +95,7 @@ export default function NBAEverythingTeamSeasonChart({
               />
               <ReferenceLine stroke={tokenColor(tokens, 'border')} y={0} />
               <Tooltip
-                content={ChartTooltip}
+                content={NBAEverythingTeamSeasonChartTooltip}
                 cursor={{ fill: tokenColor(tokens, 'text', 0.06) }}
                 isAnimationActive={false}
               />
@@ -128,7 +103,11 @@ export default function NBAEverythingTeamSeasonChart({
                 {data.map(game => (
                   <Cell
                     key={game.id}
-                    fill={tokenColor(tokens, game.isWin ? 'win' : 'loss', game.isPostseason ? 1 : 0.85)}
+                    fill={tokenColor(
+                      tokens,
+                      game.isWin ? 'win' : 'loss',
+                      game.isPostseason ? 1 : 0.85,
+                    )}
                   />
                 ))}
               </Bar>

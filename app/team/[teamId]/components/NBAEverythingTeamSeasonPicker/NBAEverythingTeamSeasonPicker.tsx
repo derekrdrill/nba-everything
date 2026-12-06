@@ -20,7 +20,11 @@ export default function NBAEverythingTeamSeasonPicker({
   const selected = seasons?.find(option => Number(option.value) === season);
 
   return (
-    <Listbox disabled={isPending} onChange={value => onChange(Number(value))} value={String(season)}>
+    <Listbox
+      disabled={isPending}
+      onChange={value => onChange(Number(value))}
+      value={String(season)}
+    >
       <ListboxButton
         className={classNames(
           'flex h-9 w-fit min-w-36 shrink-0 self-start items-center md:self-end justify-between gap-2 rounded-lg px-3 text-sm font-semibold backdrop-blur transition',

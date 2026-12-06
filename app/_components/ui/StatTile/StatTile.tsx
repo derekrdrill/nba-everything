@@ -9,7 +9,14 @@ type StatTileProps = {
   value: React.ReactNode;
 };
 
-export default function StatTile({ children, className, delta, hint, label, value }: StatTileProps) {
+export default function StatTile({
+  children,
+  className,
+  delta,
+  hint,
+  label,
+  value,
+}: StatTileProps) {
   return (
     <div
       className={classNames(

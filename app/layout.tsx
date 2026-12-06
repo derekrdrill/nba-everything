@@ -1,17 +1,10 @@
 import type { Metadata } from 'next';
-import { Inter, Barlow_Condensed } from 'next/font/google';
 
 import NBAEverythingClient from '@/app/_client/NBAEverythingClient';
 import { Header, ThemeController } from '@/components/common';
 import { THEME_BOOTSTRAP_SCRIPT } from '@/helpers';
+import { FONT_VARIABLES } from '@/styles/fonts';
 import '@/styles/globals.css';
-
-const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
-const barlow = Barlow_Condensed({
-  subsets: ['latin'],
-  weight: ['600', '700'],
-  variable: '--font-display',
-});
 
 export const metadata: Metadata = {
   title: { default: 'NBA Everything', template: '%s · NBA Everything' },
@@ -24,7 +17,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang='en' className={`${inter.variable} ${barlow.variable}`} suppressHydrationWarning>
+    <html lang='en' className={FONT_VARIABLES} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
       </head>

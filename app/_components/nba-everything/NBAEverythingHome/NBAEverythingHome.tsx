@@ -1,30 +1,13 @@
 'use client';
-import Link from 'next/link';
 import { useMemo } from 'react';
 
 import { useNBAEverythingStore } from '@/store';
 import { useTeams } from '@/hooks';
-import { Skeleton, TeamLogo } from '@/components/ui';
+import { Skeleton } from '@/components/ui';
+import { NBAEverythingHomeTeamTile } from '@/components/nba-everything/NBAEverythingHome/components';
 import { NBATeam } from '@/types';
 
 const CONFERENCES = ['East', 'West'] as const;
-
-function TeamTile({ team }: { team: NBATeam }) {
-  return (
-    <Link
-      className='group relative flex items-center gap-3 overflow-hidden rounded-xl border border-line bg-surface px-3 py-2.5 transition hover:-translate-y-0.5 hover:border-transparent hover:shadow-card'
-      href={`/team/${team.id}`}
-      style={{ '--team': `#${team.colors.primary}` } as React.CSSProperties}
-    >
-      <span className='absolute inset-y-0 left-0 w-1 bg-[var(--team)] opacity-0 transition-opacity group-hover:opacity-100' />
-      <TeamLogo size={32} team={team} />
-      <span className='min-w-0'>
-        <span className='block truncate text-xs text-muted'>{team.city}</span>
-        <span className='block truncate font-semibold leading-tight'>{team.name}</span>
-      </span>
-    </Link>
-  );
-}
 
 export default function NBAEverythingHome() {
   const { data: teams, isPending } = useTeams();
@@ -51,8 +34,8 @@ export default function NBAEverythingHome() {
         </h1>
         <p className='mt-3 max-w-xl text-muted'>
           Season trends, game stories, and box scores for all 30 NBA teams. Pick a team to dive in,
-          or press <kbd className='rounded border border-line bg-surface px-1.5 text-xs'>⌘K</kbd>{' '}
-          to search.
+          or press <kbd className='rounded border border-line bg-surface px-1.5 text-xs'>⌘K</kbd> to
+          search.
         </p>
       </section>
 
@@ -64,7 +47,7 @@ export default function NBAEverythingHome() {
           <div className='flex gap-3 overflow-x-auto pb-1 scrollbar-none'>
             {recentTeams.map(team => (
               <div key={team.id} className='w-52 shrink-0'>
-                <TeamTile team={team} />
+                <NBAEverythingHomeTeamTile team={team} />
               </div>
             ))}
           </div>
@@ -97,7 +80,7 @@ export default function NBAEverythingHome() {
                       {divisionTeams
                         .sort((a, b) => a.full_name.localeCompare(b.full_name))
                         .map(team => (
-                          <TeamTile key={team.id} team={team} />
+                          <NBAEverythingHomeTeamTile key={team.id} team={team} />
                         ))}
                     </div>
                   </div>

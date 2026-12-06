@@ -9,11 +9,13 @@ import {
   ValueFormatterParams,
   themeQuartz,
 } from 'ag-grid-community';
-import { NBABoxScoreShort, NBAPlayerStat } from '@/types';
+import { GameBoxRow } from '@/helpers';
+import { NBAPlayerStat } from '@/types';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
-type Row = NBABoxScoreShort | NBAPlayerStat;
+type Row = GameBoxRow | NBAPlayerStat;
+type Variant = 'season' | 'gameBasic' | 'gameFull';
 
 const gridTheme = themeQuartz.withParams({
   accentColor: 'rgb(var(--accent))',
@@ -47,6 +49,8 @@ const formatStat = (params: ValueFormatterParams<Row>, isPercentage?: boolean) =
   return value.toFixed(1);
 };
 
+const sortValue = (value: unknown) => (typeof value === 'number' ? value : -1);
+
 const numericCol = (
   field: string,
   headerName: string,
@@ -60,25 +64,99 @@ const numericCol = (
     type: 'numericColumn',
     cellClass: NUMERIC_CELL,
     valueFormatter: params => formatStat(params, isPercentage),
-    comparator: (a, b) => (a === 'DNP' ? -1 : a) - (b === 'DNP' ? -1 : b),
+    comparator: (a, b) => sortValue(a) - sortValue(b),
     ...rest,
   };
 };
 
+const countCol = (
+  field: keyof GameBoxRow,
+  headerName: string,
+  options: Partial<ColDef<Row>> = {},
+) =>
+  numericCol(field, headerName, {
+    width: 64,
+    valueFormatter: params => String(params.value ?? '—'),
+    ...options,
+  });
+
+const madeAttemptedCol = (
+  colId: string,
+  headerName: string,
+  made: keyof GameBoxRow,
+  attempted: keyof GameBoxRow,
+): ColDef<Row> => ({
+  colId,
+  headerName,
+  width: 80,
+  type: 'numericColumn',
+  cellClass: NUMERIC_CELL,
+  valueGetter: params => {
+    const row = params.data as GameBoxRow | undefined;
+    return row ? `${row[made]}-${row[attempted]}` : '';
+  },
+  comparator: (_a, _b, nodeA, nodeB) =>
+    Number((nodeA.data as GameBoxRow)?.[made]) - Number((nodeB.data as GameBoxRow)?.[made]),
+});
+
+const gamePlayerCol: ColDef<Row> = {
+  field: 'player' as ColDef<Row>['field'],
+  headerName: 'Player',
+  pinned: 'left',
+  minWidth: 160,
+  flex: 1,
+  cellClass: 'font-medium',
+};
+
+// Basic columns flex so a single team fills the card, yet still fit two teams side by side (~600px each).
+const fluid = (minWidth: number): Partial<ColDef<Row>> => ({ width: undefined, minWidth, flex: 1 });
+
+const GAME_BASIC_COLUMNS: ColDef<Row>[] = [
+  { ...gamePlayerCol, flex: undefined, minWidth: undefined, width: 140 },
+  countCol('min', 'MIN', fluid(52)),
+  countCol('pts', 'PTS', { cellClass: `${NUMERIC_CELL} font-semibold`, ...fluid(44) }),
+  countCol('reb', 'REB', fluid(44)),
+  countCol('ast', 'AST', fluid(44)),
+  countCol('stl', 'STL', fluid(44)),
+  countCol('blk', 'BLK', fluid(44)),
+  numericCol('fgPct', 'FG%', { isPercentage: true, ...fluid(50) }),
+  numericCol('fg3Pct', '3P%', { isPercentage: true, ...fluid(50) }),
+  countCol('to', 'TO', fluid(40)),
+];
+
+const GAME_FULL_COLUMNS: ColDef<Row>[] = [
+  gamePlayerCol,
+  countCol('min', 'MIN'),
+  countCol('pts', 'PTS', { cellClass: `${NUMERIC_CELL} font-semibold` }),
+  madeAttemptedCol('fg', 'FG', 'fgm', 'fga'),
+  numericCol('fgPct', 'FG%', { isPercentage: true, width: 70 }),
+  madeAttemptedCol('fg3', '3PT', 'fg3m', 'fg3a'),
+  numericCol('fg3Pct', '3P%', { isPercentage: true, width: 70 }),
+  madeAttemptedCol('ft', 'FT', 'ftm', 'fta'),
+  countCol('oreb', 'OREB'),
+  countCol('dreb', 'DREB'),
+  countCol('reb', 'REB'),
+  countCol('ast', 'AST'),
+  countCol('stl', 'STL'),
+  countCol('blk', 'BLK'),
+  countCol('to', 'TO'),
+  countCol('pf', 'PF'),
+];
+
 type NBAEverythingBoxScoreGridProps = {
   containerStyles: string;
   isLoading?: boolean;
-  isPlayerSeasonStats?: boolean;
   rowData?: Row[];
   rowHeight?: number;
+  variant: Variant;
 };
 
 function NBAEverythingBoxScoreGrid({
   containerStyles,
-  rowData,
   isLoading,
-  isPlayerSeasonStats,
+  rowData,
   rowHeight,
+  variant,
 }: NBAEverythingBoxScoreGridProps) {
   const columnMax = useMemo(() => {
     const max: Record<string, number> = {};
@@ -94,67 +172,63 @@ function NBAEverythingBoxScoreGrid({
     return max;
   }, [rowData]);
 
-  const heatmap = (field: (typeof HEATMAP_FIELDS)[number]) => ({
-    cellStyle: (params: { value: unknown }): CellStyle | undefined => {
-      if (typeof params.value !== 'number' || !columnMax[field]) return undefined;
-      const intensity = Math.max(0, params.value / columnMax[field]) ** 2;
-      return { backgroundColor: `rgb(var(--accent) / ${(intensity * 0.32).toFixed(3)})` };
-    },
-  });
+  const columnDefs = useMemo<ColDef<Row>[]>(() => {
+    if (variant === 'gameBasic') return GAME_BASIC_COLUMNS;
+    if (variant === 'gameFull') return GAME_FULL_COLUMNS;
 
-  const gameColumns: ColDef<Row>[] = [
-    { field: 'player', headerName: 'Player', pinned: 'left', minWidth: 150, flex: 1 },
-    { field: 'min', headerName: 'MIN', sort: 'desc', width: 70, type: 'numericColumn' },
-    { field: 'pts', headerName: 'PTS', width: 70, type: 'numericColumn', cellClass: `${NUMERIC_CELL} font-semibold` },
-    { field: 'reb', headerName: 'REB', width: 70, type: 'numericColumn' },
-    { field: 'ast', headerName: 'AST', width: 70, type: 'numericColumn' },
-    { field: 'stl', headerName: 'STL', width: 70, type: 'numericColumn' },
-    { field: 'blk', headerName: 'BLK', width: 70, type: 'numericColumn' },
-    { field: 'fg%', headerName: 'FG%', width: 76, type: 'numericColumn' },
-    { field: '3p%', headerName: '3P%', width: 76, type: 'numericColumn' },
-    { field: 'to', headerName: 'TO', width: 64, type: 'numericColumn' },
-  ];
-
-  const seasonColumns: ColDef<Row>[] = [
-    {
-      colId: 'player',
-      headerName: 'Player',
-      valueGetter: params => {
-        const player = (params.data as NBAPlayerStat)?.player;
-        return player ? `${player.first_name} ${player.last_name}` : '';
+    const heatmap = (field: (typeof HEATMAP_FIELDS)[number]) => ({
+      cellStyle: (params: { value: unknown }): CellStyle | undefined => {
+        if (typeof params.value !== 'number' || !columnMax[field]) return undefined;
+        const intensity = Math.max(0, params.value / columnMax[field]) ** 2;
+        return { backgroundColor: `rgb(var(--accent) / ${(intensity * 0.32).toFixed(3)})` };
       },
-      pinned: 'left',
-      minWidth: 170,
-      flex: 1,
-      cellClass: 'font-medium',
-    },
-    {
-      colId: 'pos',
-      headerName: 'POS',
-      valueGetter: params => (params.data as NBAPlayerStat)?.player?.position || '—',
-      width: 64,
-      cellClass: 'text-muted',
-    },
-    numericCol('ppg', 'PPG', { sort: 'desc', cellClass: `${NUMERIC_CELL} font-semibold`, ...heatmap('ppg') }),
-    numericCol('rpg', 'RPG', heatmap('rpg')),
-    numericCol('apg', 'APG', heatmap('apg')),
-    numericCol('spg', 'SPG', heatmap('spg')),
-    numericCol('bpg', 'BPG', heatmap('bpg')),
-    numericCol('topg', 'TO'),
-    numericCol('fgPct', 'FG%', { isPercentage: true }),
-    numericCol('fg3Pct', '3P%', { isPercentage: true }),
-    numericCol('ftPct', 'FT%', { isPercentage: true }),
-    numericCol('effectiveFgPct', 'eFG%', { isPercentage: true }),
-    numericCol('trueFgPct', 'TS%', { isPercentage: true, ...heatmap('trueFgPct') }),
-    numericCol('usgRate', 'USG%', { isPercentage: true }),
-    numericCol('orpg', 'OREB'),
-    numericCol('drpg', 'DREB'),
-  ];
+    });
+
+    return [
+      {
+        colId: 'player',
+        headerName: 'Player',
+        valueGetter: params => {
+          const player = (params.data as NBAPlayerStat)?.player;
+          return player ? `${player.first_name} ${player.last_name}` : '';
+        },
+        pinned: 'left',
+        minWidth: 170,
+        flex: 1,
+        cellClass: 'font-medium',
+      },
+      {
+        colId: 'pos',
+        headerName: 'POS',
+        valueGetter: params => (params.data as NBAPlayerStat)?.player?.position || '—',
+        width: 64,
+        cellClass: 'text-muted',
+      },
+      numericCol('ppg', 'PPG', {
+        sort: 'desc',
+        cellClass: `${NUMERIC_CELL} font-semibold`,
+        ...heatmap('ppg'),
+      }),
+      numericCol('rpg', 'RPG', heatmap('rpg')),
+      numericCol('apg', 'APG', heatmap('apg')),
+      numericCol('spg', 'SPG', heatmap('spg')),
+      numericCol('bpg', 'BPG', heatmap('bpg')),
+      numericCol('topg', 'TO'),
+      numericCol('fgPct', 'FG%', { isPercentage: true }),
+      numericCol('fg3Pct', '3P%', { isPercentage: true }),
+      numericCol('ftPct', 'FT%', { isPercentage: true }),
+      numericCol('effectiveFgPct', 'eFG%', { isPercentage: true }),
+      numericCol('trueFgPct', 'TS%', { isPercentage: true, ...heatmap('trueFgPct') }),
+      numericCol('usgRate', 'USG%', { isPercentage: true }),
+      numericCol('orpg', 'OREB'),
+      numericCol('drpg', 'DREB'),
+    ];
+  }, [columnMax, variant]);
 
   return (
     <div className={containerStyles}>
       <AgGridReact<Row>
-        columnDefs={isPlayerSeasonStats ? seasonColumns : gameColumns}
+        columnDefs={columnDefs}
         defaultColDef={{ sortable: true, suppressMovable: true, resizable: false }}
         domLayout='autoHeight'
         loading={isLoading}

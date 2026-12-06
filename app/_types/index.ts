@@ -1,4 +1,3 @@
-import NBABoxScoreShort from './NBABoxScore/NBABoxScoreShort';
 import NBAGame from './NBAGame/NBAGame';
 import NBAGameBoxScore from './NBAGameBoxScore/NBAGameBoxScore';
 import NBAGameBoxScoreShort from './NBAGameBoxScore/NBAGameBoxScoreShort';
@@ -14,7 +13,6 @@ type NBAPlayerStatValue = number | 'DNP';
 type NBASelectedMode = 'dark' | 'light' | 'team';
 
 export type {
-  NBABoxScoreShort,
   NBAGame,
   NBAGameBoxScore,
   NBAGameBoxScoreShort,

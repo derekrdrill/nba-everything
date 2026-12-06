@@ -4,12 +4,15 @@ import { ArrowTopRightOnSquareIcon } from '@heroicons/react/20/solid';
 
 import { Skeleton, TeamLogo } from '@/components/ui';
 import NBAEverythingTeamSeasonPicker from '@/app/team/[teamId]/components/NBAEverythingTeamSeasonPicker/NBAEverythingTeamSeasonPicker';
+import { NBAEverythingTeamHeroStat } from '@/app/team/[teamId]/components/NBAEverythingTeamHero/components';
 import { getTeamBrandColor, luminance, mix, rgbToCss, SeasonSummary } from '@/helpers';
 import { NBATeam, NBATeamStats } from '@/types';
 
 const getStubHubUrl = (fullName: string) => {
   const slug =
-    fullName === 'LA Clippers' ? 'los-anageles-clippers' : fullName.replaceAll(' ', '-').toLowerCase();
+    fullName === 'LA Clippers'
+      ? 'los-anageles-clippers'
+      : fullName.replaceAll(' ', '-').toLowerCase();
   return `https://www.stubhub.com/${slug}-tickets`;
 };
 
@@ -21,15 +24,6 @@ type NBAEverythingTeamHeroProps = {
   summary: SeasonSummary;
   team: NBATeam;
 };
-
-function HeroStat({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div>
-      <div className='text-[11px] font-semibold uppercase tracking-wider opacity-70'>{label}</div>
-      <div className='tabular mt-0.5 text-lg font-semibold leading-tight'>{value}</div>
-    </div>
-  );
-}
 
 export default function NBAEverythingTeamHero({
   isSeasonPending,
@@ -96,11 +90,16 @@ export default function NBAEverythingTeamHero({
                 {seasonData?.wins ?? 0}–{seasonData?.losses ?? 0}
               </div>
             </div>
-            {streak && <HeroStat label='Streak' value={`${streak.type}${streak.count}`} />}
-            <HeroStat label='Home' value={`${home.wins}–${home.losses}`} />
-            <HeroStat label='Away' value={`${away.wins}–${away.losses}`} />
+            {streak && (
+              <NBAEverythingTeamHeroStat label='Streak' value={`${streak.type}${streak.count}`} />
+            )}
+            <NBAEverythingTeamHeroStat label='Home' value={`${home.wins}–${home.losses}`} />
+            <NBAEverythingTeamHeroStat label='Away' value={`${away.wins}–${away.losses}`} />
             {postseason.wins + postseason.losses > 0 && (
-              <HeroStat label='Playoffs' value={`${postseason.wins}–${postseason.losses}`} />
+              <NBAEverythingTeamHeroStat
+                label='Playoffs'
+                value={`${postseason.wins}–${postseason.losses}`}
+              />
             )}
             {!!lastTen.length && (
               <div>

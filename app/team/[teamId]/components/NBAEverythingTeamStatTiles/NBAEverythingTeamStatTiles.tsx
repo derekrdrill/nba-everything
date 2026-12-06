@@ -41,9 +41,18 @@ export default function NBAEverythingTeamStatTiles({
   if (!seasonData) return null;
 
   const { avgMargin, games, lastTenRegular, opponentPpg, ppg } = summary;
-  const scoringTrend = rolling(games.map(game => game.teamScore), 5);
-  const allowedTrend = rolling(games.map(game => game.opponentScore), 5);
-  const marginTrend = rolling(games.map(game => game.margin), 10);
+  const scoringTrend = rolling(
+    games.map(game => game.teamScore),
+    5,
+  );
+  const allowedTrend = rolling(
+    games.map(game => game.opponentScore),
+    5,
+  );
+  const marginTrend = rolling(
+    games.map(game => game.margin),
+    10,
+  );
   const lastTen = lastTenRegular;
   const lastTenDelta = average(lastTen.map(game => game.teamScore)) - ppg;
   const lastTenAllowedDelta = average(lastTen.map(game => game.opponentScore)) - opponentPpg;
@@ -52,7 +61,9 @@ export default function NBAEverythingTeamStatTiles({
     <div className='grid animate-fade-in grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6'>
       <StatTile
         delta={
-          lastTen.length ? { label: `L10 ${formatSigned(lastTenDelta)}`, tone: toneOf(lastTenDelta) } : undefined
+          lastTen.length
+            ? { label: `L10 ${formatSigned(lastTenDelta)}`, tone: toneOf(lastTenDelta) }
+            : undefined
         }
         hint='Points per game (regular season). Trend is a 5-game rolling average.'
         label='Points'
@@ -73,10 +84,7 @@ export default function NBAEverythingTeamStatTiles({
         label='Allowed'
         value={opponentPpg.toFixed(1)}
       >
-        <Sparkline
-          color={tokenColor(tokens, 'muted')}
-          data={allowedTrend}
-        />
+        <Sparkline color={tokenColor(tokens, 'muted')} data={allowedTrend} />
       </StatTile>
       <StatTile
         delta={{ label: avgMargin >= 0 ? 'Outscoring' : 'Outscored', tone: toneOf(avgMargin) }}
@@ -84,10 +92,7 @@ export default function NBAEverythingTeamStatTiles({
         label='Margin'
         value={formatSigned(avgMargin)}
       >
-        <Sparkline
-          color={tokenColor(tokens, avgMargin >= 0 ? 'win' : 'loss')}
-          data={marginTrend}
-        />
+        <Sparkline color={tokenColor(tokens, avgMargin >= 0 ? 'win' : 'loss')} data={marginTrend} />
       </StatTile>
       <StatTile label='Rebounds' value={seasonData.rpg.toFixed(1)} hint='Rebounds per game' />
       <StatTile label='Assists' value={seasonData.apg.toFixed(1)} hint='Assists per game' />

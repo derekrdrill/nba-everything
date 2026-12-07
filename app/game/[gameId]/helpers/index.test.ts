@@ -1,5 +1,6 @@
 import { COMPARISON_STATS, THEME_TOKENS } from '@/helpers';
 import { mockTeams } from '@/app/_mocks';
+import { mockPlayerStats } from '@/app/team/[teamId]/mocks';
 import { mockGame, mockGameSides } from '@/app/game/[gameId]/mocks';
 import {
   findStatLeader,
@@ -8,6 +9,8 @@ import {
   getGameSides,
   getGameTitle,
   getStatEdge,
+  playerIdsFromRoster,
+  playerSeasonHref,
   splitBoxScoreRows,
 } from '@/app/game/[gameId]/helpers';
 
@@ -108,6 +111,22 @@ describe('game helpers', () => {
   describe('getGameTitle', () => {
     it('lists the away team first', () => {
       expect(getGameTitle(mockGame)).toBe('LAL 81, POR 109 · NBA Everything');
+    });
+  });
+
+  describe('playerSeasonHref', () => {
+    it('keeps the season on the player page', () => {
+      expect(playerSeasonHref(237, 2024)).toBe('/player/237?season=2024');
+      expect(playerSeasonHref(237)).toBe('/player/237');
+    });
+  });
+
+  describe('playerIdsFromRoster', () => {
+    it('maps display names to player ids', () => {
+      expect(playerIdsFromRoster(mockPlayerStats)).toMatchObject({
+        'LeBron James': 1,
+        'Austin Reaves': 2,
+      });
     });
   });
 });

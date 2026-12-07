@@ -4,6 +4,9 @@ import NBAGameBoxScoreShort from './NBAGameBoxScore/NBAGameBoxScoreShort';
 import NBAGameDetail, { NBAGameSummary } from './NBAGameDetail/NBAGameDetail';
 import NBAGameStat from './NBAGameStat/NBAGameStat';
 import NBAGameStats from './NBAGameStats/NBAGameStats';
+import NBAPlayer from './NBAPlayer/NBAPlayer';
+import NBAPlayerGame from './NBAPlayerGame/NBAPlayerGame';
+import NBAPlayerSeasonStats from './NBAPlayerSeasonStats/NBAPlayerSeasonStats';
 import NBAPlayerStat from './NBAPlayerStat/NBAPlayerStat';
 import NBAStadium from './NBAStadium/NBAStadium';
 import NBATeam from './NBATeam/NBATeam';
@@ -20,6 +23,9 @@ export type {
   NBAGameStat,
   NBAGameStats,
   NBAGameSummary,
+  NBAPlayer,
+  NBAPlayerGame,
+  NBAPlayerSeasonStats,
   NBAPlayerStat,
   NBAPlayerStatValue,
   NBASelectedMode,

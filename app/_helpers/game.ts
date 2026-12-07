@@ -2,6 +2,7 @@ import { NBAGameBoxScore } from '@/types';
 
 type GameBoxRow = {
   player: string;
+  playerId?: number;
   min: number;
   pts: number;
   reb: number;
@@ -46,29 +47,36 @@ const toDisplayName = (name: string) => {
   return first ? `${first} ${last}` : name;
 };
 
-const toGameBoxRows = (boxScore?: NBAGameBoxScore[]): GameBoxRow[] =>
+const toGameBoxRows = (
+  boxScore?: NBAGameBoxScore[],
+  playerIds: Record<string, number> = {},
+): GameBoxRow[] =>
   (boxScore ?? [])
-    .map(row => ({
-      player: toDisplayName(row.player),
-      min: Number(row.min) || 0,
-      pts: row.pts,
-      reb: row.reb,
-      oreb: row.oreb,
-      dreb: row.dreb,
-      ast: row.ast,
-      stl: row.stl,
-      blk: row.blk,
-      to: row.turnover,
-      pf: row.pf,
-      fgm: row.fgm,
-      fga: row.fga,
-      fg3m: row.fg3m,
-      fg3a: row.fg3a,
-      ftm: row.ftm,
-      fta: row.fta,
-      fgPct: row.fga ? row.fgm / row.fga : undefined,
-      fg3Pct: row.fg3a ? row.fg3m / row.fg3a : undefined,
-    }))
+    .map(row => {
+      const player = toDisplayName(row.player);
+      return {
+        player,
+        playerId: playerIds[player],
+        min: Number(row.min) || 0,
+        pts: row.pts,
+        reb: row.reb,
+        oreb: row.oreb,
+        dreb: row.dreb,
+        ast: row.ast,
+        stl: row.stl,
+        blk: row.blk,
+        to: row.turnover,
+        pf: row.pf,
+        fgm: row.fgm,
+        fga: row.fga,
+        fg3m: row.fg3m,
+        fg3a: row.fg3a,
+        ftm: row.ftm,
+        fta: row.fta,
+        fgPct: row.fga ? row.fgm / row.fga : undefined,
+        fg3Pct: row.fg3a ? row.fg3m / row.fg3a : undefined,
+      };
+    })
     .sort((a, b) => b.min - a.min);
 
 const getTeamTotals = (rows: GameBoxRow[]): TeamTotals => {

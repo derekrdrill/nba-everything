@@ -1,7 +1,7 @@
 'use client';
 import { Skeleton, Sparkline, StatTile } from '@/components/ui';
 import { useThemeTokens } from '@/hooks';
-import { formatSigned, SeasonSummary, tokenColor } from '@/helpers';
+import { formatOrdinal, formatSigned, SeasonSummary, tokenColor } from '@/helpers';
 import { NBATeamStats } from '@/types';
 
 type NBAEverythingTeamStatTilesProps = {
@@ -15,6 +15,14 @@ const average = (values: number[]) =>
 
 const rolling = (values: number[], window: number) =>
   values.slice(window - 1).map((_, index) => average(values.slice(index, index + window)));
+
+const Rank = ({ label, rank }: { label?: string; rank?: number }) =>
+  typeof rank === 'number' ? (
+    <p className='text-xs text-muted'>
+      {formatOrdinal(rank)}
+      {label ? ` ${label}` : ''} in the league
+    </p>
+  ) : null;
 
 const toneOf = (value: number, invert = false) => {
   if (Math.abs(value) < 0.05) return 'neutral' as const;
@@ -70,6 +78,7 @@ export default function NBAEverythingTeamStatTiles({
         value={ppg.toFixed(1)}
       >
         <Sparkline color={tokenColor(tokens, 'accent')} data={scoringTrend} />
+        <Rank rank={seasonData.ranks?.ppgRank} />
       </StatTile>
       <StatTile
         delta={
@@ -94,8 +103,12 @@ export default function NBAEverythingTeamStatTiles({
       >
         <Sparkline color={tokenColor(tokens, avgMargin >= 0 ? 'win' : 'loss')} data={marginTrend} />
       </StatTile>
-      <StatTile label='Rebounds' value={seasonData.rpg.toFixed(1)} hint='Rebounds per game' />
-      <StatTile label='Assists' value={seasonData.apg.toFixed(1)} hint='Assists per game' />
+      <StatTile label='Rebounds' value={seasonData.rpg.toFixed(1)} hint='Rebounds per game'>
+        <Rank rank={seasonData.ranks?.rpgRank} />
+      </StatTile>
+      <StatTile label='Assists' value={seasonData.apg.toFixed(1)} hint='Assists per game'>
+        <Rank rank={seasonData.ranks?.apgRank} />
+      </StatTile>
       <StatTile
         hint='Steals + blocks per game'
         label='Stocks'
@@ -104,6 +117,8 @@ export default function NBAEverythingTeamStatTiles({
         <p className='tabular text-xs text-muted'>
           {seasonData.spg.toFixed(1)} STL · {seasonData.bpg.toFixed(1)} BLK
         </p>
+        <Rank rank={seasonData.ranks?.spgRank} label='STL' />
+        <Rank rank={seasonData.ranks?.bpgRank} label='BLK' />
       </StatTile>
     </div>
   );

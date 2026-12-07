@@ -23,6 +23,10 @@ describe('NBAEverythingGameBoxScoreTeam', () => {
       'Dalton Knecht',
       'Christian Koloko',
     ]);
+    expect(screen.getByRole('link', { name: 'Dalton Knecht' })).toHaveAttribute(
+      'href',
+      '/player/14027?season=2024',
+    );
   });
 
   it('moves players who did not play out of the grid', async () => {

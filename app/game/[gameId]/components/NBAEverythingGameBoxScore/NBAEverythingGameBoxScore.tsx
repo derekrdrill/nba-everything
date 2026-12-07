@@ -12,7 +12,15 @@ type SideKey = keyof GameSides;
 /** Matches the `xl` breakpoint, where two Basic grids fit side by side. */
 const SIDE_BY_SIDE_QUERY = '(min-width: 1280px)';
 
-export default function NBAEverythingGameBoxScore({ away, home }: GameSides) {
+type NBAEverythingGameBoxScoreProps = GameSides & {
+  playerHref?: (playerId: number) => string;
+};
+
+export default function NBAEverythingGameBoxScore({
+  away,
+  home,
+  playerHref,
+}: NBAEverythingGameBoxScoreProps) {
   const [view, setView] = useState<View>('basic');
   const [sideKey, setSideKey] = useState<SideKey>('away');
   const isWide = useMediaQuery(SIDE_BY_SIDE_QUERY);
@@ -52,11 +60,15 @@ export default function NBAEverythingGameBoxScore({ away, home }: GameSides) {
     >
       {isSideBySide ? (
         <div className='grid grid-cols-2 divide-x divide-line'>
-          <NBAEverythingGameBoxScoreTeam side={away} view={view} />
-          <NBAEverythingGameBoxScoreTeam side={home} view={view} />
+          <NBAEverythingGameBoxScoreTeam playerHref={playerHref} side={away} view={view} />
+          <NBAEverythingGameBoxScoreTeam playerHref={playerHref} side={home} view={view} />
         </div>
       ) : (
-        <NBAEverythingGameBoxScoreTeam side={sideKey === 'home' ? home : away} view={view} />
+        <NBAEverythingGameBoxScoreTeam
+          playerHref={playerHref}
+          side={sideKey === 'home' ? home : away}
+          view={view}
+        />
       )}
     </Card>
   );

@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useMemo } from 'react';
 import { AgGridReact } from 'ag-grid-react';
 import {
@@ -99,20 +100,32 @@ const madeAttemptedCol = (
     Number((nodeA.data as GameBoxRow)?.[made]) - Number((nodeB.data as GameBoxRow)?.[made]),
 });
 
-const gamePlayerCol: ColDef<Row> = {
+const gamePlayerCol = (playerHref?: (playerId: number) => string): ColDef<Row> => ({
   field: 'player' as ColDef<Row>['field'],
   headerName: 'Player',
   pinned: 'left',
   minWidth: 160,
   flex: 1,
   cellClass: 'font-medium',
-};
+  cellRenderer: params => {
+    const row = params.data as GameBoxRow | undefined;
+    if (!row) return null;
+    if (playerHref && row.playerId) {
+      return (
+        <Link className='hover:underline' href={playerHref(row.playerId)}>
+          {row.player}
+        </Link>
+      );
+    }
+    return row.player;
+  },
+});
 
 // Basic columns flex so a single team fills the card, yet still fit two teams side by side (~600px each).
 const fluid = (minWidth: number): Partial<ColDef<Row>> => ({ width: undefined, minWidth, flex: 1 });
 
-const GAME_BASIC_COLUMNS: ColDef<Row>[] = [
-  { ...gamePlayerCol, flex: undefined, minWidth: undefined, width: 140 },
+const GAME_BASIC_COLUMNS = (playerHref?: (playerId: number) => string): ColDef<Row>[] => [
+  { ...gamePlayerCol(playerHref), flex: undefined, minWidth: undefined, width: 140 },
   countCol('min', 'MIN', fluid(52)),
   countCol('pts', 'PTS', { cellClass: `${NUMERIC_CELL} font-semibold`, ...fluid(44) }),
   countCol('reb', 'REB', fluid(44)),
@@ -124,8 +137,8 @@ const GAME_BASIC_COLUMNS: ColDef<Row>[] = [
   countCol('to', 'TO', fluid(40)),
 ];
 
-const GAME_FULL_COLUMNS: ColDef<Row>[] = [
-  gamePlayerCol,
+const GAME_FULL_COLUMNS = (playerHref?: (playerId: number) => string): ColDef<Row>[] => [
+  gamePlayerCol(playerHref),
   countCol('min', 'MIN'),
   countCol('pts', 'PTS', { cellClass: `${NUMERIC_CELL} font-semibold` }),
   madeAttemptedCol('fg', 'FG', 'fgm', 'fga'),
@@ -146,6 +159,7 @@ const GAME_FULL_COLUMNS: ColDef<Row>[] = [
 type NBAEverythingBoxScoreGridProps = {
   containerStyles: string;
   isLoading?: boolean;
+  playerHref?: (playerId: number) => string;
   rowData?: Row[];
   rowHeight?: number;
   variant: Variant;
@@ -154,6 +168,7 @@ type NBAEverythingBoxScoreGridProps = {
 function NBAEverythingBoxScoreGrid({
   containerStyles,
   isLoading,
+  playerHref,
   rowData,
   rowHeight,
   variant,
@@ -173,8 +188,8 @@ function NBAEverythingBoxScoreGrid({
   }, [rowData]);
 
   const columnDefs = useMemo<ColDef<Row>[]>(() => {
-    if (variant === 'gameBasic') return GAME_BASIC_COLUMNS;
-    if (variant === 'gameFull') return GAME_FULL_COLUMNS;
+    if (variant === 'gameBasic') return GAME_BASIC_COLUMNS(playerHref);
+    if (variant === 'gameFull') return GAME_FULL_COLUMNS(playerHref);
 
     const heatmap = (field: (typeof HEATMAP_FIELDS)[number]) => ({
       cellStyle: (params: { value: unknown }): CellStyle | undefined => {
@@ -191,6 +206,17 @@ function NBAEverythingBoxScoreGrid({
         valueGetter: params => {
           const player = (params.data as NBAPlayerStat)?.player;
           return player ? `${player.first_name} ${player.last_name}` : '';
+        },
+        cellRenderer: params => {
+          const player = (params.data as NBAPlayerStat)?.player;
+          if (!player) return null;
+          const name = `${player.first_name} ${player.last_name}`;
+          if (!playerHref) return name;
+          return (
+            <Link className='hover:underline' href={playerHref(player.id)}>
+              {name}
+            </Link>
+          );
         },
         pinned: 'left',
         minWidth: 170,
@@ -223,7 +249,7 @@ function NBAEverythingBoxScoreGrid({
       numericCol('orpg', 'OREB'),
       numericCol('drpg', 'DREB'),
     ];
-  }, [columnMax, variant]);
+  }, [columnMax, playerHref, variant]);
 
   return (
     <div className={containerStyles}>

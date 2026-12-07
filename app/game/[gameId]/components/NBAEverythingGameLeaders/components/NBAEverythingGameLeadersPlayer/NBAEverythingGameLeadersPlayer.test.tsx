@@ -16,6 +16,10 @@ describe('NBAEverythingGameLeadersPlayer', () => {
     expect(screen.getByTitle('Dalton Knecht')).toHaveTextContent('Dalton Knecht');
     expect(screen.getByText('F')).toBeInTheDocument();
     expect(screen.getByText('27')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Dalton Knecht/ })).toHaveAttribute(
+      'href',
+      '/player/14027?season=2024',
+    );
   });
 
   it('uses a placeholder when the player has no headshot', () => {

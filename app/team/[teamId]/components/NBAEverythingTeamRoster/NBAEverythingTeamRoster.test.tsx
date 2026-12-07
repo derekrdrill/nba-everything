@@ -11,6 +11,10 @@ describe('NBAEverythingTeamRoster', () => {
 
     const players = await screen.findAllByRole('gridcell', { name: /James|Reaves/ });
     expect(players.map(cell => cell.textContent)).toEqual(['LeBron James', 'Austin Reaves']);
+    expect(screen.getByRole('link', { name: 'LeBron James' })).toHaveAttribute(
+      'href',
+      '/player/1?season=2024',
+    );
   });
 
   it('explains when player stats fail to load', () => {

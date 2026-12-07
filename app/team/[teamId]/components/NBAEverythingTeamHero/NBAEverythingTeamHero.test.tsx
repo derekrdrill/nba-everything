@@ -3,7 +3,8 @@ import { render, screen } from '@testing-library/react';
 
 import * as stories from '@/app/team/[teamId]/components/NBAEverythingTeamHero/NBAEverythingTeamHero.stories';
 
-const { DarkMode, LightMode, Loading, NoGamesPlayed, TeamMode } = composeStories(stories);
+const { DarkMode, LightMode, Loading, NoGamesPlayed, TeamMode, WithoutRanks } =
+  composeStories(stories);
 
 const statValue = (label: string) => screen.getByText(label).nextElementSibling;
 
@@ -24,6 +25,13 @@ describe('NBAEverythingTeamHero', () => {
     expect(statValue('Home')).toHaveTextContent('4–1');
     expect(statValue('Away')).toHaveTextContent('2–3');
     expect(statValue('Playoffs')).toHaveTextContent('1–1');
+    expect(screen.getByText('3rd in the West')).toBeInTheDocument();
+  });
+
+  it('skips conference rank when the API omits ranks', () => {
+    render(<WithoutRanks />);
+
+    expect(screen.queryByText(/in the West/)).not.toBeInTheDocument();
   });
 
   it('shows the last ten results, oldest first', () => {

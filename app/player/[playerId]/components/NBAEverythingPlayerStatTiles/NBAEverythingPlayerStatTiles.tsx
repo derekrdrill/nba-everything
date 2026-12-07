@@ -74,7 +74,10 @@ export default function NBAEverythingPlayerStatTiles({
           <StatTile
             delta={
               lastTenPlayed.length && typeof value === 'number'
-                ? { label: `L10 ${formatSigned(delta)}`, tone: toneOf(delta, tile.invert) }
+                ? {
+                    label: `L10 ${formatSigned(delta)}`,
+                    tone: toneOf(delta, 'invert' in tile && tile.invert),
+                  }
                 : undefined
             }
             hint={tile.hint}
@@ -83,7 +86,10 @@ export default function NBAEverythingPlayerStatTiles({
             value={formatAverage(value)}
           >
             {trend.length > 1 && (
-              <Sparkline color={tokenColor(tokens, tile.invert ? 'loss' : 'accent')} data={trend} />
+              <Sparkline
+                color={tokenColor(tokens, 'invert' in tile && tile.invert ? 'loss' : 'accent')}
+                data={trend}
+              />
             )}
           </StatTile>
         );

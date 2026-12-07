@@ -6,6 +6,7 @@ import {
   AllCommunityModule,
   CellStyle,
   ColDef,
+  ICellRendererParams,
   ModuleRegistry,
   ValueFormatterParams,
   themeQuartz,
@@ -107,7 +108,7 @@ const gamePlayerCol = (playerHref?: (playerId: number) => string): ColDef<Row> =
   minWidth: 160,
   flex: 1,
   cellClass: 'font-medium',
-  cellRenderer: params => {
+  cellRenderer: (params: ICellRendererParams<Row>) => {
     const row = params.data as GameBoxRow | undefined;
     if (!row) return null;
     if (playerHref && row.playerId) {
@@ -207,7 +208,7 @@ function NBAEverythingBoxScoreGrid({
           const player = (params.data as NBAPlayerStat)?.player;
           return player ? `${player.first_name} ${player.last_name}` : '';
         },
-        cellRenderer: params => {
+        cellRenderer: (params: ICellRendererParams<Row>) => {
           const player = (params.data as NBAPlayerStat)?.player;
           if (!player) return null;
           const name = `${player.first_name} ${player.last_name}`;

@@ -5,7 +5,14 @@ import { ArrowTopRightOnSquareIcon } from '@heroicons/react/20/solid';
 import { Skeleton, TeamLogo } from '@/components/ui';
 import NBAEverythingTeamSeasonPicker from '@/app/team/[teamId]/components/NBAEverythingTeamSeasonPicker/NBAEverythingTeamSeasonPicker';
 import { NBAEverythingTeamHeroStat } from '@/app/team/[teamId]/components/NBAEverythingTeamHero/components';
-import { getTeamBrandColor, luminance, mix, rgbToCss, SeasonSummary } from '@/helpers';
+import {
+  formatOrdinal,
+  getTeamBrandColor,
+  luminance,
+  mix,
+  rgbToCss,
+  SeasonSummary,
+} from '@/helpers';
 import { NBATeam, NBATeamStats } from '@/types';
 
 const getStubHubUrl = (fullName: string) => {
@@ -89,6 +96,11 @@ export default function NBAEverythingTeamHero({
               <div className='tabular font-display text-5xl font-bold leading-none'>
                 {seasonData?.wins ?? 0}–{seasonData?.losses ?? 0}
               </div>
+              {typeof seasonData?.ranks?.conferenceRank === 'number' && (
+                <div className='mt-1 text-sm font-medium opacity-80'>
+                  {formatOrdinal(seasonData.ranks.conferenceRank)} in the {team.conference}
+                </div>
+              )}
             </div>
             {streak && (
               <NBAEverythingTeamHeroStat label='Streak' value={`${streak.type}${streak.count}`} />

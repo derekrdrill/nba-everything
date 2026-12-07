@@ -106,5 +106,27 @@ const formatGameDate = (date: string, options?: Intl.DateTimeFormatOptions) =>
 const formatSigned = (value: number, digits = 1) =>
   `${value > 0 ? '+' : ''}${value.toFixed(digits)}`;
 
-export { formatGameDate, formatSigned, getSeasonSummary };
+const formatOrdinal = (rank: number) => {
+  const mod100 = rank % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${rank}th`;
+  const mod10 = rank % 10;
+  if (mod10 === 1) return `${rank}st`;
+  if (mod10 === 2) return `${rank}nd`;
+  if (mod10 === 3) return `${rank}rd`;
+  return `${rank}th`;
+};
+
+const formatAverage = (value: number | 'DNP', digits = 1) =>
+  value === 'DNP' ? 'DNP' : value.toFixed(digits);
+
+const formatMinutes = (min: number) => (Number.isInteger(min) ? String(min) : min.toFixed(1));
+
+export {
+  formatAverage,
+  formatGameDate,
+  formatMinutes,
+  formatOrdinal,
+  formatSigned,
+  getSeasonSummary,
+};
 export type { SeasonSummary, TeamGame };

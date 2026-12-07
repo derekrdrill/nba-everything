@@ -12,7 +12,15 @@ const LEADER_TYPES = [
   { type: 'turnover', label: 'Turnovers', short: 'TO' },
 ];
 
-export default function NBAEverythingGameLeaders({ away, home }: GameSides) {
+type NBAEverythingGameLeadersProps = GameSides & {
+  playerHref?: (playerId: number) => string;
+};
+
+export default function NBAEverythingGameLeaders({
+  away,
+  home,
+  playerHref,
+}: NBAEverythingGameLeadersProps) {
   return (
     <Card className='h-full' subtitle='Top performer on each side' title='Leaders'>
       <ul className='flex flex-col divide-y divide-line'>
@@ -27,7 +35,12 @@ export default function NBAEverythingGameLeaders({ away, home }: GameSides) {
               data-testid={`leaders-${type}`}
             >
               {awayLeader ? (
-                <NBAEverythingGameLeadersPlayer align='left' leader={awayLeader} side={away} />
+                <NBAEverythingGameLeadersPlayer
+                  align='left'
+                  leader={awayLeader}
+                  playerHref={playerHref}
+                  side={away}
+                />
               ) : (
                 <span />
               )}
@@ -38,7 +51,12 @@ export default function NBAEverythingGameLeaders({ away, home }: GameSides) {
                 <span className='hidden sm:inline'>{label}</span>
               </span>
               {homeLeader ? (
-                <NBAEverythingGameLeadersPlayer align='right' leader={homeLeader} side={home} />
+                <NBAEverythingGameLeadersPlayer
+                  align='right'
+                  leader={homeLeader}
+                  playerHref={playerHref}
+                  side={home}
+                />
               ) : (
                 <span />
               )}

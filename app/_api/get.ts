@@ -1,5 +1,12 @@
 import axios from 'axios';
-import { NBAGameDetail, NBAPlayerStat, NBATeam, NBATeamStats } from '@/types';
+import {
+  NBAGameDetail,
+  NBAPlayer,
+  NBAPlayerSeasonStats,
+  NBAPlayerStat,
+  NBATeam,
+  NBATeamStats,
+} from '@/types';
 
 const api = axios.create({ baseURL: process.env.NEXT_PUBLIC_NBA_EVERYTHING_API_URL });
 
@@ -40,4 +47,28 @@ const getGame = async ({ gameId }: { gameId: number }): Promise<NBAGameDetail> =
   return response.data.data;
 };
 
-export { getCurrentTeams, getGame, getPlayerStatsByTeamAndSeason, getSeasons, getTeamSeasonData };
+const getPlayer = async ({ playerId }: { playerId: number }): Promise<NBAPlayer> => {
+  const response = await api.get(`/player/${playerId}`);
+  return response.data.data;
+};
+
+const getPlayerSeason = async ({
+  playerId,
+  season,
+}: {
+  playerId: number;
+  season: number;
+}): Promise<NBAPlayerSeasonStats> => {
+  const response = await api.get(`/player/${playerId}/stats/${season}`);
+  return response.data.data;
+};
+
+export {
+  getCurrentTeams,
+  getGame,
+  getPlayer,
+  getPlayerSeason,
+  getPlayerStatsByTeamAndSeason,
+  getSeasons,
+  getTeamSeasonData,
+};

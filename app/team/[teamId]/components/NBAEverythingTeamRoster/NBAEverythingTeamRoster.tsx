@@ -24,6 +24,7 @@ export default function NBAEverythingTeamRoster({ season, teamId }: NBAEverythin
         <NBAEverythingBoxScoreGrid
           containerStyles='overflow-hidden rounded-b-2xl border-t border-line'
           isLoading={isPending}
+          playerHref={playerId => `/player/${playerId}${season ? `?season=${season}` : ''}`}
           rowData={activePlayers}
           rowHeight={36}
           variant='season'

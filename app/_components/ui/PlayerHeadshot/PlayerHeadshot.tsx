@@ -1,16 +1,24 @@
+import classNames from 'classnames';
 import { UserIcon } from '@heroicons/react/24/solid';
 
 type PlayerHeadshotProps = {
   /** CSS colour for the ring and tinted background. */
   color: string;
   name: string;
-  src?: string;
+  size?: 'sm' | 'lg';
+  src?: string | null;
 };
 
-export default function PlayerHeadshot({ color, name, src }: PlayerHeadshotProps) {
+export default function PlayerHeadshot({ color, name, size = 'sm', src }: PlayerHeadshotProps) {
   return (
     <span
-      className='relative flex h-9 w-9 shrink-0 items-end justify-center overflow-hidden rounded-full ring-2 sm:h-11 sm:w-11'
+      className={classNames(
+        'relative flex shrink-0 items-end justify-center overflow-hidden rounded-full ring-2',
+        {
+          'h-9 w-9 sm:h-11 sm:w-11': size === 'sm',
+          'h-24 w-24 md:h-28 md:w-28': size === 'lg',
+        },
+      )}
       style={{
         backgroundColor: `color-mix(in srgb, ${color} 15%, transparent)`,
         ['--tw-ring-color' as string]: color,
@@ -28,7 +36,10 @@ export default function PlayerHeadshot({ color, name, src }: PlayerHeadshotProps
         <UserIcon
           aria-hidden={false}
           aria-label={name}
-          className='h-7 w-7 text-muted sm:h-8 sm:w-8'
+          className={classNames('text-muted', {
+            'h-7 w-7 sm:h-8 sm:w-8': size === 'sm',
+            'h-16 w-16 md:h-20 md:w-20': size === 'lg',
+          })}
           role='img'
         />
       )}

@@ -3,7 +3,8 @@ import { render, screen } from '@testing-library/react';
 
 import * as stories from '@/app/team/[teamId]/components/NBAEverythingTeamStatTiles/NBAEverythingTeamStatTiles.stories';
 
-const { DarkMode, LightMode, Loading, TeamMode, WithoutSeason } = composeStories(stories);
+const { DarkMode, LightMode, Loading, PartialRanks, TeamMode, WithoutRanks, WithoutSeason } =
+  composeStories(stories);
 
 const tile = (label: string) => screen.getByText(label).closest('[title]');
 
@@ -25,6 +26,31 @@ describe('NBAEverythingTeamStatTiles', () => {
     expect(tile('Assists')).toHaveTextContent('26.4');
     expect(tile('Stocks')).toHaveTextContent('12.7');
     expect(tile('Stocks')).toHaveTextContent('7.6 STL · 5.1 BLK');
+  });
+
+  it('shows league ranks on the scoring, rebound, assist, steal and block tiles', () => {
+    render(<LightMode />);
+
+    expect(tile('Points')).toHaveTextContent('12th in the league');
+    expect(tile('Rebounds')).toHaveTextContent('8th in the league');
+    expect(tile('Assists')).toHaveTextContent('5th in the league');
+    expect(tile('Stocks')).toHaveTextContent('4th STL in the league');
+    expect(tile('Stocks')).toHaveTextContent('2nd BLK in the league');
+  });
+
+  it('skips ranks when the API returns none', () => {
+    render(<WithoutRanks />);
+
+    expect(screen.queryByText(/in the league/)).not.toBeInTheDocument();
+  });
+
+  it('skips only the ranks the API omitted', () => {
+    render(<PartialRanks />);
+
+    expect(tile('Points')).toHaveTextContent('11th in the league');
+    expect(tile('Rebounds')).not.toHaveTextContent('in the league');
+    expect(tile('Assists')).not.toHaveTextContent('in the league');
+    expect(tile('Stocks')).not.toHaveTextContent('in the league');
   });
 
   it('shows no tiles while the season loads', () => {

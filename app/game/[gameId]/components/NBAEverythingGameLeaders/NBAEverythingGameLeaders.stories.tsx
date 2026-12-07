@@ -7,7 +7,10 @@ import NBAEverythingGameLeaders from './NBAEverythingGameLeaders';
 const meta: Meta<typeof NBAEverythingGameLeaders> = {
   title: 'Game/NBAEverythingGameLeaders',
   component: NBAEverythingGameLeaders,
-  args: mockGameSides,
+  args: {
+    ...mockGameSides,
+    playerHref: (playerId: number) => `/player/${playerId}?season=2024`,
+  },
   decorators: [
     Story => (
       <div className='max-w-xl'>

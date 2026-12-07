@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import {
   getCurrentTeams,
   getGame,
+  getPlayer,
+  getPlayerSeason,
   getPlayerStatsByTeamAndSeason,
   getSeasons,
   getTeamSeasonData,
@@ -24,11 +26,11 @@ const useTeamSeason = ({ season, teamId }: { season?: number; teamId: number }) 
     queryFn: () => getTeamSeasonData({ season: season!, teamId }),
   });
 
-const usePlayerSeasonStats = ({ season, teamId }: { season?: number; teamId: number }) =>
+const usePlayerSeasonStats = ({ season, teamId }: { season?: number; teamId?: number }) =>
   useQuery({
-    enabled: !!season,
+    enabled: !!season && !!teamId,
     queryKey: ['playerSeasonStats', teamId, season],
-    queryFn: () => getPlayerStatsByTeamAndSeason({ season: season!, teamId }),
+    queryFn: () => getPlayerStatsByTeamAndSeason({ season: season!, teamId: teamId! }),
   });
 
 const useGame = (gameId: number) =>
@@ -38,4 +40,27 @@ const useGame = (gameId: number) =>
     retry: 1,
   });
 
-export { useGame, usePlayerSeasonStats, useSeasons, useTeam, useTeamSeason, useTeams };
+const usePlayer = (playerId: number) =>
+  useQuery({
+    queryKey: ['player', playerId],
+    queryFn: () => getPlayer({ playerId }),
+    retry: 1,
+  });
+
+const usePlayerSeason = ({ playerId, season }: { playerId: number; season?: number }) =>
+  useQuery({
+    enabled: !!season,
+    queryKey: ['playerSeason', playerId, season],
+    queryFn: () => getPlayerSeason({ playerId, season: season! }),
+  });
+
+export {
+  useGame,
+  usePlayer,
+  usePlayerSeason,
+  usePlayerSeasonStats,
+  useSeasons,
+  useTeam,
+  useTeamSeason,
+  useTeams,
+};

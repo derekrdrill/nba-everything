@@ -5,6 +5,8 @@ import {
   mockEmptySeasonSummary,
   mockSeasonSummary,
   mockTeamSeason,
+  mockTeamSeasonPartialRanks,
+  mockTeamSeasonWithoutRanks,
 } from '@/app/team/[teamId]/mocks';
 import NBAEverythingTeamStatTiles from './NBAEverythingTeamStatTiles';
 
@@ -35,4 +37,12 @@ export const Loading: Story = {
 
 export const WithoutSeason: Story = {
   args: { seasonData: undefined, summary: mockEmptySeasonSummary },
+};
+
+export const WithoutRanks: Story = {
+  args: { seasonData: mockTeamSeasonWithoutRanks },
+};
+
+export const PartialRanks: Story = {
+  args: { seasonData: mockTeamSeasonPartialRanks },
 };

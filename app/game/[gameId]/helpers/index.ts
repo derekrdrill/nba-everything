@@ -6,8 +6,31 @@ import {
   RGB,
   toGameBoxRows,
 } from '@/helpers';
-import { NBAGame, NBAGameDetail, NBAGameStat, NBAGameStats, NBATeam } from '@/types';
+import { NBAGame, NBAGameDetail, NBAGameStat, NBAGameStats, NBAPlayerStat, NBATeam } from '@/types';
 import { GameSide, GameSides, StatEdge } from '@/app/game/[gameId]/types';
+
+const playerSeasonHref = (playerId: number, season?: number) =>
+  `/player/${playerId}${season ? `?season=${season}` : ''}`;
+
+const playerIdsFromLeaders = (game: NBAGameDetail) => {
+  const ids: Record<string, number> = {};
+  for (const side of [game.homeTeam, game.visitorTeam]) {
+    for (const leader of side.statLeaders ?? []) {
+      const last = leader.player.proper_last_name || leader.player.last_name;
+      const name = `${leader.player.first_name} ${last}`;
+      ids[name] ??= leader.player.id;
+    }
+  }
+  return ids;
+};
+
+const playerIdsFromRoster = (players?: NBAPlayerStat[]) =>
+  Object.fromEntries(
+    (players ?? []).map(stat => [
+      `${stat.player.first_name} ${stat.player.last_name}`,
+      stat.player.id,
+    ]),
+  );
 
 const getGameInfo = (game?: NBAGameDetail): NBAGame | undefined =>
   game?.homeTeam.boxScoreData?.[0]?.game;
@@ -16,16 +39,18 @@ const buildSide = ({
   color,
   isWinner,
   label,
+  playerIds,
   stats,
   team,
 }: {
   color: RGB;
   isWinner: boolean;
   label: GameSide['label'];
+  playerIds?: Record<string, number>;
   stats: NBAGameStats;
   team?: NBATeam;
 }): GameSide => {
-  const rows = toGameBoxRows(stats.boxScoreData);
+  const rows = toGameBoxRows(stats.boxScoreData, playerIds);
   return { color, isWinner, label, rows, stats, team, totals: getTeamTotals(rows) };
 };
 
@@ -33,10 +58,12 @@ const buildSide = ({
 const getGameSides = ({
   background,
   game,
+  playerIds,
   teams,
 }: {
   background: RGB;
   game: NBAGameDetail;
+  playerIds?: Record<string, number>;
   teams?: NBATeam[];
 }): GameSides => {
   const gameInfo = getGameInfo(game);
@@ -44,12 +71,14 @@ const getGameSides = ({
   const awayTeam = teams?.find(team => team.id === gameInfo?.visitor_team_id);
   const [awayColor, homeColor] = getMatchupColors(awayTeam, homeTeam, background);
   const isHomeWinner = game.homeTeam.score > game.visitorTeam.score;
+  const ids = { ...playerIdsFromLeaders(game), ...playerIds };
 
   return {
     away: buildSide({
       color: awayColor,
       isWinner: !isHomeWinner,
       label: 'Away',
+      playerIds: ids,
       stats: game.visitorTeam,
       team: awayTeam,
     }),
@@ -57,6 +86,7 @@ const getGameSides = ({
       color: homeColor,
       isWinner: isHomeWinner,
       label: 'Home',
+      playerIds: ids,
       stats: game.homeTeam,
       team: homeTeam,
     }),
@@ -90,5 +120,7 @@ export {
   getGameSides,
   getGameTitle,
   getStatEdge,
+  playerIdsFromRoster,
+  playerSeasonHref,
   splitBoxScoreRows,
 };

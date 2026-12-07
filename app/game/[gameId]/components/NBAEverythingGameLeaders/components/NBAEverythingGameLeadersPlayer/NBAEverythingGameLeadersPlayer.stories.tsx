@@ -21,7 +21,12 @@ export default meta;
 type Story = StoryObj<typeof NBAEverythingGameLeadersPlayer>;
 
 export const AwayWithHeadshot: Story = {
-  args: { align: 'left', leader: away.stats.statLeaders[0], side: away },
+  args: {
+    align: 'left',
+    leader: away.stats.statLeaders[0],
+    playerHref: (playerId: number) => `/player/${playerId}?season=2024`,
+    side: away,
+  },
 };
 
 export const AwayWithoutHeadshot: Story = {

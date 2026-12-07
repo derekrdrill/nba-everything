@@ -6,7 +6,10 @@ import NBAEverythingGameBoxScoreTeam from './NBAEverythingGameBoxScoreTeam';
 const meta: Meta<typeof NBAEverythingGameBoxScoreTeam> = {
   title: 'Game/NBAEverythingGameBoxScore/NBAEverythingGameBoxScoreTeam',
   component: NBAEverythingGameBoxScoreTeam,
-  args: { side: mockGameSides.away },
+  args: {
+    playerHref: (playerId: number) => `/player/${playerId}?season=2024`,
+    side: mockGameSides.away,
+  },
   decorators: [
     Story => (
       <div className='max-w-4xl overflow-hidden rounded-2xl border border-line bg-surface'>

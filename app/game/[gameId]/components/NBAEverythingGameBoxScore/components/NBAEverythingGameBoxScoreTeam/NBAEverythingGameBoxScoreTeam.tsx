@@ -5,11 +5,13 @@ import { splitBoxScoreRows } from '@/app/game/[gameId]/helpers';
 import { GameSide } from '@/app/game/[gameId]/types';
 
 type NBAEverythingGameBoxScoreTeamProps = {
+  playerHref?: (playerId: number) => string;
   side: GameSide;
   view: 'basic' | 'full';
 };
 
 export default function NBAEverythingGameBoxScoreTeam({
+  playerHref,
   side,
   view,
 }: NBAEverythingGameBoxScoreTeamProps) {
@@ -33,6 +35,7 @@ export default function NBAEverythingGameBoxScoreTeam({
       </div>
       <NBAEverythingBoxScoreGrid
         containerStyles='overflow-hidden border-t border-line'
+        playerHref={playerHref}
         rowData={played}
         variant={view === 'full' ? 'gameFull' : 'gameBasic'}
       />

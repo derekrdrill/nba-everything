@@ -67,7 +67,22 @@ const mockTeamSeason: NBATeamStats = {
   rpg: 44.2,
   spg: 7.6,
   wins: 6,
+  ranks: {
+    conferenceRank: 3,
+    ppgRank: 12,
+    rpgRank: 8,
+    apgRank: 5,
+    spgRank: 4,
+    bpgRank: 2,
+  },
   pagination: { perPage: 100, totalGames: 13, nextCursor: 0 },
+};
+
+const mockTeamSeasonWithoutRanks: NBATeamStats = { ...mockTeamSeason, ranks: null };
+
+const mockTeamSeasonPartialRanks: NBATeamStats = {
+  ...mockTeamSeason,
+  ranks: { conferenceRank: 1, ppgRank: 11 },
 };
 
 const mockSeasonSummary = getSeasonSummary({
@@ -135,5 +150,7 @@ export {
   mockSeasonsQueryData,
   mockTeamId,
   mockTeamSeason,
+  mockTeamSeasonPartialRanks,
   mockTeamSeasonQueryKey,
+  mockTeamSeasonWithoutRanks,
 };

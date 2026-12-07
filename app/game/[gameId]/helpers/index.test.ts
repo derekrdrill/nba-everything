@@ -43,6 +43,8 @@ describe('game helpers', () => {
       expect(home).toMatchObject({ label: 'Home', isWinner: true, team: { id: 25 } });
       expect(away.totals).toMatchObject({ pts: 51, fgm: 18, fga: 50 });
       expect(home.rows[0].player).toBe('Dalano Banton');
+      expect(home.rows[0].playerId).toBe(25023);
+      expect(away.rows[2].playerId).toBe(14027);
     });
 
     it('still builds sides before the teams list has loaded', () => {

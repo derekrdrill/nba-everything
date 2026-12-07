@@ -18,6 +18,7 @@ describe('toGameBoxRows', () => {
     expect(rows.map(row => row.min)).toEqual([43, 38, 37, 20, 0, 0]);
     expect(rows[2]).toMatchObject({
       player: 'Dalton Knecht',
+      playerId: undefined,
       pts: 27,
       reb: 8,
       to: 2,
@@ -33,6 +34,11 @@ describe('toGameBoxRows', () => {
 
   it('returns no rows without a box score', () => {
     expect(toGameBoxRows(undefined)).toEqual([]);
+  });
+
+  it('attaches a player id when a name lookup is provided', () => {
+    const rows = toGameBoxRows(mockGame.visitorTeam.boxScoreData, { 'Dalton Knecht': 237 });
+    expect(rows[2].playerId).toBe(237);
   });
 });
 

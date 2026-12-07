@@ -18,6 +18,15 @@ describe('NBAEverythingGame', () => {
     );
   });
 
+  it('links leaders to their player season', () => {
+    render(<LightMode />);
+
+    expect(screen.getAllByRole('link', { name: /Dalton Knecht/ })[0]).toHaveAttribute(
+      'href',
+      '/player/14027?season=2024',
+    );
+  });
+
   it('links back to the active team for the season of the game', () => {
     render(<LightMode />);
 

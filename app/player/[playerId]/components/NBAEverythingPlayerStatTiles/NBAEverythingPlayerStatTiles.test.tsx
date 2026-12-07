@@ -19,6 +19,12 @@ describe('NBAEverythingPlayerStatTiles', () => {
     expect(tile('Turnovers')).toHaveTextContent('3.4');
   });
 
+  it('shows the last-ten scoring trend against the season average', () => {
+    render(<LightMode />);
+
+    expect(tile('Points')).toHaveTextContent('L10 +1.6');
+  });
+
   it('shows DNP when the player has no finished regular-season minutes', () => {
     render(<DidNotPlay />);
 

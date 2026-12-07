@@ -22,12 +22,17 @@ describe('NBAEverythingPlayerGameLog', () => {
     expect(screen.getByText('No games this season.')).toBeInTheDocument();
   });
 
-  it('filters to playoff games', () => {
+  it.each([
+    ['Regular', ['1010', '1002', '1001']],
+    ['Playoffs', ['1012', '1011']],
+    ['Wins', ['1011', '1001']],
+    ['Losses', ['1012', '1002']],
+  ])('filters to %s games', (filter, ids) => {
     render(<LightMode />);
 
-    fireEvent.click(screen.getByRole('radio', { name: 'Playoffs' }));
+    fireEvent.click(screen.getByRole('radio', { name: filter }));
 
-    expect(gameIds()).toEqual(['1012', '1011']);
+    expect(gameIds()).toEqual(ids);
   });
 
   it('shows placeholders instead of games while loading', () => {

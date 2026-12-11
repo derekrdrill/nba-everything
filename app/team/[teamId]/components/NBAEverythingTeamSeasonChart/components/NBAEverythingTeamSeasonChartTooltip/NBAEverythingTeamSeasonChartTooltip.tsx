@@ -1,29 +1,24 @@
-import { useLayoutEffect } from 'react';
 import { TooltipContentProps } from 'recharts';
 
+import ChartDetailsCard from '@/components/common/ChartDetailsCard/ChartDetailsCard';
 import { TeamLogo } from '@/components/ui';
 import { formatGameDate, TeamGame } from '@/helpers';
 
 type NBAEverythingTeamSeasonChartTooltipProps = TooltipContentProps & {
-  onShow?: (gameId: number) => void;
+  onOpen?: (gameId: number) => void;
 };
 
 export default function NBAEverythingTeamSeasonChartTooltip({
   active,
-  onShow,
+  coordinate,
+  onOpen,
   payload,
 }: NBAEverythingTeamSeasonChartTooltipProps) {
   const game = payload?.[0]?.payload as TeamGame | undefined;
-  const gameId = active && game ? game.id : null;
-
-  useLayoutEffect(() => {
-    if (gameId != null) onShow?.(gameId);
-  }, [gameId, onShow]);
-
   if (!active || !game) return null;
 
-  return (
-    <div className='rounded-xl border border-line bg-surface px-3 py-2 text-sm shadow-xl'>
+  const summary = (
+    <>
       <div className='flex items-center gap-2'>
         <span className={game.isWin ? 'font-bold text-win' : 'font-bold text-loss'}>
           {game.isWin ? 'W' : 'L'}
@@ -39,6 +34,20 @@ export default function NBAEverythingTeamSeasonChartTooltip({
         {formatGameDate(game.date, { weekday: 'short' })}
         {game.isPostseason && ' · Playoffs'} · Click for details
       </div>
+    </>
+  );
+
+  if (onOpen) {
+    return (
+      <ChartDetailsCard coordinate={coordinate} onOpen={() => onOpen(game.id)}>
+        {summary}
+      </ChartDetailsCard>
+    );
+  }
+
+  return (
+    <div className='rounded-xl border border-line bg-surface px-3 py-2 text-sm shadow-xl'>
+      {summary}
     </div>
   );
 }

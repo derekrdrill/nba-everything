@@ -1,6 +1,8 @@
 import { composeStories } from '@storybook/react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
+import { mockPlayerGames } from '@/app/player/[playerId]/mocks';
 import * as stories from '@/app/player/[playerId]/components/NBAEverythingPlayerSeasonChart/components/NBAEverythingPlayerSeasonChartTooltip/NBAEverythingPlayerSeasonChartTooltip.stories';
 
 const { Inactive, Playoffs, RegularSeason } = composeStories(stories);
@@ -25,5 +27,25 @@ describe('NBAEverythingPlayerSeasonChartTooltip', () => {
     render(<Inactive />);
 
     expect(screen.queryByText('24 PTS')).not.toBeInTheDocument();
+  });
+
+  it('opens the hovered game and keeps the tap off the chart', async () => {
+    const onOpen = jest.fn();
+    const onChartClick = jest.fn();
+    const onChartMove = jest.fn();
+    render(
+      <div onClick={onChartClick} onMouseMove={onChartMove} onTouchMove={onChartMove}>
+        <RegularSeason onOpen={onOpen} />
+      </div>,
+    );
+
+    const details = screen.getByRole('button', { name: /Click for details/ });
+    fireEvent.mouseMove(details);
+    fireEvent.touchMove(details);
+    await userEvent.click(details);
+
+    expect(onOpen).toHaveBeenCalledWith(mockPlayerGames[3].id);
+    expect(onChartClick).not.toHaveBeenCalled();
+    expect(onChartMove).not.toHaveBeenCalled();
   });
 });

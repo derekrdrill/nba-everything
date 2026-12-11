@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 import NBAEverythingClient from '@/app/_client/NBAEverythingClient';
-import { Header, ThemeController } from '@/components/common';
+import { Footer, Header, ThemeController } from '@/components/common';
 import { THEME_BOOTSTRAP_SCRIPT } from '@/helpers';
 import { FONT_VARIABLES } from '@/styles/fonts';
 import '@/styles/globals.css';
@@ -26,6 +26,7 @@ export default function RootLayout({
           <ThemeController />
           <Header />
           <main className='mx-auto w-full max-w-7xl px-4 pb-24 pt-6 md:px-8'>{children}</main>
+          <Footer />
         </NBAEverythingClient>
       </body>
     </html>

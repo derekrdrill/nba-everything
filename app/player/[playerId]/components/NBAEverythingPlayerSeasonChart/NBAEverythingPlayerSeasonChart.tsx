@@ -64,7 +64,13 @@ export default function NBAEverythingPlayerSeasonChart({
               barCategoryGap={1}
               data={data}
               margin={{ top: 8, right: 4, bottom: 0, left: -28 }}
-              onClick={state => {
+              onClick={(state, event) => {
+                if (
+                  event?.target instanceof Element &&
+                  event.target.closest('[data-season-chart-tooltip]')
+                ) {
+                  return;
+                }
                 const index = Number(state?.activeTooltipIndex);
                 if (Number.isInteger(index) && data[index]) router.push(`/game/${data[index].id}`);
               }}
@@ -91,9 +97,15 @@ export default function NBAEverythingPlayerSeasonChart({
                 tickLine={false}
               />
               <Tooltip
-                content={NBAEverythingPlayerSeasonChartTooltip}
+                content={tooltipProps => (
+                  <NBAEverythingPlayerSeasonChartTooltip
+                    {...tooltipProps}
+                    onOpen={gameId => router.push(`/game/${gameId}`)}
+                  />
+                )}
                 cursor={{ fill: tokenColor(tokens, 'text', 0.06) }}
                 isAnimationActive={false}
+                wrapperStyle={{ pointerEvents: 'auto', zIndex: 20 }}
               />
               <Bar className='cursor-pointer' dataKey='pts' radius={[2, 2, 0, 0]}>
                 {data.map(game => (

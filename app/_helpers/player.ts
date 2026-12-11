@@ -46,5 +46,7 @@ const getPlayerSeasonSummary = (games: NBAPlayerGame[] = []): PlayerSeasonSummar
 const playerStatSeries = (games: NBAPlayerGame[], field: keyof NBAPlayerGame) =>
   games.filter(game => game.min > 0).map(game => Number(game[field]) || 0);
 
-export { average, getPlayerSeasonSummary, playerStatSeries, rolling };
+const isDidNotPlay = (game: NBAPlayerGame) => game.win !== null && game.min === 0;
+
+export { average, getPlayerSeasonSummary, isDidNotPlay, playerStatSeries, rolling };
 export type { PlayerRecord, PlayerSeasonSummary };

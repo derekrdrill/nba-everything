@@ -1,7 +1,7 @@
 import { TooltipContentProps } from 'recharts';
 
 import ChartDetailsCard from '@/components/common/ChartDetailsCard/ChartDetailsCard';
-import { formatGameDate } from '@/helpers';
+import { formatGameDate, isDidNotPlay } from '@/helpers';
 import { NBAPlayerGame } from '@/types';
 
 type NBAEverythingPlayerSeasonChartTooltipProps = TooltipContentProps & {
@@ -25,7 +25,11 @@ export default function NBAEverythingPlayerSeasonChartTooltip({
             {game.win ? 'W' : 'L'}
           </span>
         )}
-        <span className='tabular font-semibold'>{game.pts} PTS</span>
+        {isDidNotPlay(game) ? (
+          <span className='font-semibold text-muted'>DNP</span>
+        ) : (
+          <span className='tabular font-semibold'>{game.pts} PTS</span>
+        )}
         <span className='text-muted'>{game.opponent ?? '—'}</span>
       </div>
       <div className='mt-0.5 text-xs text-muted'>

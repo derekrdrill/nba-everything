@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 
 import * as stories from '@/app/player/[playerId]/components/NBAEverythingPlayerGameLog/components/NBAEverythingPlayerGameLogRow/NBAEverythingPlayerGameLogRow.stories';
 
-const { Loss, NotFinal, Playoffs, Win } = composeStories(stories);
+const { DidNotPlay, Loss, NotFinal, Playoffs, Win } = composeStories(stories);
 
 describe('NBAEverythingPlayerGameLogRow', () => {
   it('links a completed game and shows decimal minutes', () => {
@@ -37,5 +37,14 @@ describe('NBAEverythingPlayerGameLogRow', () => {
     expect(screen.queryByText('W')).not.toBeInTheDocument();
     expect(screen.queryByText('L')).not.toBeInTheDocument();
     expect(screen.getByRole('link')).toHaveTextContent('54–61');
+  });
+
+  it('shows DNP instead of a stat line for a completed game with no minutes', () => {
+    render(<DidNotPlay />);
+
+    const row = screen.getByRole('link');
+    expect(screen.getByText('DNP')).toBeInTheDocument();
+    expect(row).not.toHaveTextContent('MIN');
+    expect(row).not.toHaveTextContent('REB');
   });
 });

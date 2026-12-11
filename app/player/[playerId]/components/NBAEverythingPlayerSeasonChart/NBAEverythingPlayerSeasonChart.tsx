@@ -14,7 +14,7 @@ import {
 
 import { Card, Skeleton } from '@/components/ui';
 import { useMediaQuery, useThemeTokens } from '@/hooks';
-import { PlayerSeasonSummary, tokenColor } from '@/helpers';
+import { isDidNotPlay, PlayerSeasonSummary, tokenColor } from '@/helpers';
 import { NBAEverythingPlayerSeasonChartTooltip } from '@/app/player/[playerId]/components/NBAEverythingPlayerSeasonChart/components';
 
 type ChartDatum = PlayerSeasonSummary['chronological'][number] & { index: number };
@@ -113,7 +113,23 @@ export default function NBAEverythingPlayerSeasonChart({
                 isAnimationActive={false}
                 portal={isTouch ? frame : undefined}
               />
-              <Bar className='cursor-pointer' dataKey='pts' radius={[2, 2, 0, 0]}>
+              <Bar
+                className='cursor-pointer'
+                dataKey='pts'
+                label={({ index, width, x, y }) =>
+                  index !== undefined && isDidNotPlay(data[index]) ? (
+                    <circle
+                      cx={Number(x) + Number(width) / 2}
+                      cy={Number(y) - 3}
+                      data-testid='dnp-marker'
+                      fill={tokenColor(tokens, 'muted', 0.6)}
+                      key={`dnp-${data[index].id}`}
+                      r={Math.min(2.5, Number(width) / 2)}
+                    />
+                  ) : null
+                }
+                radius={[2, 2, 0, 0]}
+              >
                 {data.map(game => (
                   <Cell
                     key={game.id}

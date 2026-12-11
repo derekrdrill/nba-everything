@@ -13,7 +13,7 @@ import {
 } from 'recharts';
 
 import { Card, Skeleton } from '@/components/ui';
-import { useThemeTokens } from '@/hooks';
+import { useSeasonChartOpen, useThemeTokens } from '@/hooks';
 import { SeasonSummary, TeamGame, tokenColor } from '@/helpers';
 import { NBAEverythingTeamSeasonChartTooltip } from '@/app/team/[teamId]/components/NBAEverythingTeamSeasonChart/components';
 
@@ -30,6 +30,7 @@ export default function NBAEverythingTeamSeasonChart({
 }: NBAEverythingTeamSeasonChartProps) {
   const router = useRouter();
   const { tokens } = useThemeTokens();
+  const { containerRef, showGame } = useSeasonChartOpen(gameId => router.push(`/game/${gameId}`));
   const data: ChartDatum[] = summary.games.map((game, index) => ({ ...game, index }));
   const firstPlayoffIndex = data.findIndex(game => game.isPostseason);
   const maxMargin = Math.ceil(Math.max(10, ...data.map(game => Math.abs(game.margin))) / 10) * 10;
@@ -59,19 +60,13 @@ export default function NBAEverythingTeamSeasonChart({
           No completed games this season.
         </p>
       ) : (
-        <div className='h-64 animate-fade-in lg:h-auto lg:min-h-64 lg:flex-1'>
+        <div className='h-64 animate-fade-in lg:h-auto lg:min-h-64 lg:flex-1' ref={containerRef}>
           <ResponsiveContainer height='100%' width='100%'>
             <BarChart
               barCategoryGap={1}
               data={data}
               margin={{ top: 8, right: 4, bottom: 0, left: -28 }}
-              onClick={(state, event) => {
-                if (
-                  event?.target instanceof Element &&
-                  event.target.closest('[data-season-chart-tooltip]')
-                ) {
-                  return;
-                }
+              onClick={state => {
                 const index = Number(state?.activeTooltipIndex);
                 if (Number.isInteger(index) && data[index]) router.push(`/game/${data[index].id}`);
               }}
@@ -102,14 +97,10 @@ export default function NBAEverythingTeamSeasonChart({
               <ReferenceLine stroke={tokenColor(tokens, 'border')} y={0} />
               <Tooltip
                 content={tooltipProps => (
-                  <NBAEverythingTeamSeasonChartTooltip
-                    {...tooltipProps}
-                    onOpen={gameId => router.push(`/game/${gameId}`)}
-                  />
+                  <NBAEverythingTeamSeasonChartTooltip {...tooltipProps} onShow={showGame} />
                 )}
                 cursor={{ fill: tokenColor(tokens, 'text', 0.06) }}
                 isAnimationActive={false}
-                wrapperStyle={{ pointerEvents: 'auto', zIndex: 20 }}
               />
               <Bar dataKey='margin' radius={[2, 2, 2, 2]} className='cursor-pointer'>
                 {data.map(game => (

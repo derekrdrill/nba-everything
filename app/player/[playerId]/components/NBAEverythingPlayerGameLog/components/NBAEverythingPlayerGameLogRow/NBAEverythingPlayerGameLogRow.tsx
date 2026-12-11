@@ -2,7 +2,7 @@ import classNames from 'classnames';
 import Link from 'next/link';
 import { ChevronRightIcon } from '@heroicons/react/20/solid';
 
-import { formatGameDate, formatMinutes } from '@/helpers';
+import { formatGameDate, formatMinutes, isDidNotPlay } from '@/helpers';
 import { NBAPlayerGame } from '@/types';
 
 const STATS = [
@@ -15,6 +15,8 @@ const STATS = [
 ] as const;
 
 export default function NBAEverythingPlayerGameLogRow({ game }: { game: NBAPlayerGame }) {
+  const didNotPlay = isDidNotPlay(game);
+
   return (
     <Link
       className='group grid grid-cols-[3.25rem_minmax(3.5rem,1fr)_auto_auto] items-center gap-x-3 gap-y-1 rounded-lg px-2 py-2 transition-colors hover:bg-surface-2 md:grid-cols-[3.25rem_4.5rem_auto_1fr_auto_auto]'
@@ -45,14 +47,19 @@ export default function NBAEverythingPlayerGameLogRow({ game }: { game: NBAPlaye
         </span>
       </span>
       <span className='col-span-4 flex flex-wrap items-baseline gap-x-3 text-xs md:col-span-1 md:justify-end'>
-        {STATS.map(([field, label]) => (
-          <span className='tabular' key={field}>
-            <span className='mr-1 text-muted'>{label}</span>
-            {field === 'min' ? formatMinutes(game.min) : game[field]}
-          </span>
-        ))}
+        {!didNotPlay &&
+          STATS.map(([field, label]) => (
+            <span className='tabular' key={field}>
+              <span className='mr-1 text-muted'>{label}</span>
+              {field === 'min' ? formatMinutes(game.min) : game[field]}
+            </span>
+          ))}
       </span>
-      <span className='tabular font-display text-lg font-bold leading-none'>{game.pts}</span>
+      {didNotPlay ? (
+        <span className='text-xs font-semibold uppercase tracking-wider text-muted'>DNP</span>
+      ) : (
+        <span className='tabular font-display text-lg font-bold leading-none'>{game.pts}</span>
+      )}
       <ChevronRightIcon className='h-4 w-4 text-muted opacity-0 transition-opacity group-hover:opacity-100' />
     </Link>
   );

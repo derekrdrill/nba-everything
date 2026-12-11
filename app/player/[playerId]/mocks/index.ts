@@ -96,6 +96,15 @@ const mockPlayerGames: NBAPlayerGame[] = [
   ),
 ];
 
+const mockPlayerDnpGame = toPlayerGame(
+  1005,
+  '2024-11-08',
+  'PHX',
+  true,
+  { min: 0, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, turnover: 0 },
+  { teamScore: 118, opponentScore: 109 },
+);
+
 const mockPlayerSeason: NBAPlayerSeasonStats = {
   player: mockPlayer,
   headshot: mockPlayerHeadshot,
@@ -130,6 +139,7 @@ const mockPlayerSeasonQueryKey: QueryKey = ['playerSeason', mockPlayerId, mockSe
 export {
   mockEmptyPlayerSummary,
   mockPlayer,
+  mockPlayerDnpGame,
   mockPlayerGames,
   mockPlayerHeadshot,
   mockPlayerId,

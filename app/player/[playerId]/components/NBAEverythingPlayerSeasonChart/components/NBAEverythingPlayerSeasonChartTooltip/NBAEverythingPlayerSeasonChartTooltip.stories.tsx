@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { TooltipContentProps } from 'recharts';
 
-import { mockPlayerGames } from '@/app/player/[playerId]/mocks';
+import { mockPlayerDnpGame, mockPlayerGames } from '@/app/player/[playerId]/mocks';
 import { NBAPlayerGame } from '@/types';
 import NBAEverythingPlayerSeasonChartTooltip from './NBAEverythingPlayerSeasonChartTooltip';
 
@@ -19,5 +19,7 @@ type Story = StoryObj<typeof NBAEverythingPlayerSeasonChartTooltip>;
 export const RegularSeason: Story = { args: hoverOver(mockPlayerGames[3]) };
 
 export const Playoffs: Story = { args: hoverOver(mockPlayerGames[0]) };
+
+export const DidNotPlay: Story = { args: hoverOver(mockPlayerDnpGame) };
 
 export const Inactive: Story = { args: { ...hoverOver(mockPlayerGames[3]), active: false } };

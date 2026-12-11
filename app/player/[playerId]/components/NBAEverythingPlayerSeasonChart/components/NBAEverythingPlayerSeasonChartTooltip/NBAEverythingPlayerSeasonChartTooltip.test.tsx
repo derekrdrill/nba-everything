@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { mockPlayerGames } from '@/app/player/[playerId]/mocks';
 import * as stories from '@/app/player/[playerId]/components/NBAEverythingPlayerSeasonChart/components/NBAEverythingPlayerSeasonChartTooltip/NBAEverythingPlayerSeasonChartTooltip.stories';
 
-const { Inactive, Playoffs, RegularSeason } = composeStories(stories);
+const { DidNotPlay, Inactive, Playoffs, RegularSeason } = composeStories(stories);
 
 describe('NBAEverythingPlayerSeasonChartTooltip', () => {
   it('summarises the hovered game', () => {
@@ -21,6 +21,13 @@ describe('NBAEverythingPlayerSeasonChartTooltip', () => {
     render(<Playoffs />);
 
     expect(screen.getByText(/· Playoffs · Click for details/)).toBeInTheDocument();
+  });
+
+  it('shows DNP instead of points when the player did not play', () => {
+    render(<DidNotPlay />);
+
+    expect(screen.getByText('DNP')).toBeInTheDocument();
+    expect(screen.queryByText('0 PTS')).not.toBeInTheDocument();
   });
 
   it('renders nothing when not hovering', () => {

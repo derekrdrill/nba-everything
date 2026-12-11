@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 
-import { mockPlayerGames } from '@/app/player/[playerId]/mocks';
+import { mockPlayerDnpGame, mockPlayerGames } from '@/app/player/[playerId]/mocks';
 import NBAEverythingPlayerGameLogRow from './NBAEverythingPlayerGameLogRow';
 
 const meta: Meta<typeof NBAEverythingPlayerGameLogRow> = {
@@ -24,4 +24,8 @@ export const Playoffs: Story = {
 
 export const NotFinal: Story = {
   args: { game: mockPlayerGames[2] },
+};
+
+export const DidNotPlay: Story = {
+  args: { game: mockPlayerDnpGame },
 };
